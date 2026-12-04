@@ -367,6 +367,598 @@ Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
+## 🔹 Practical 3: 7-Bit ASCII Hamming Code Error Detection & Correction
+
+### 1. Question Statement
+Write a client-server socket program to encode a **7-bit ASCII character** using **Hamming Code**, simulate a **single-bit transmission error**, and automatically **detect and correct** the error at the receiver, verifying the packet payload in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp3_Hamming_Code`
+* **Files:**
+  * [`server.cpp`](CN_Exp3_Hamming_Code/server.cpp) *(UDP Receiver, Parity Checker & Single-Bit Corrector)*
+  * [`client.cpp`](CN_Exp3_Hamming_Code/client.cpp) *(ASCII-to-Binary Converter, Hamming Encoder & Error Injector)*
+* **Screenshot:** `screenshots/exp3_hamming.png`
+
+![Practical 3 Hamming Code Output](screenshots/exp3_hamming.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp3_Hamming_Code"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after the client sends the packet, and inspect the **Packet Bytes** pane (bottom-right) for the `11-byte` codeword.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Receiver — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp3_Hamming_Code"
+  .\server.exe
+  ```
+* **Right Terminal (Sender — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp3_Hamming_Code"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input (Right Terminal — `client.exe`):
+```text
+Enter single ASCII character to send: A
+Enter bit position to flip (1-11, or 0 for no error): 3
+```
+
+#### Output:
+* **Right Terminal (`client.exe`):**
+  ```text
+  ASCII Value           : 65 (7-bit Binary: 1000001)
+  Encoded Hamming (11b) : 00100001001
+  Transmitted Codeword  : 00000001001  (Bit 3 flipped!)
+  Sent to Receiver via UDP!
+  ```
+* **Left Terminal (`server.exe`):**
+  ```text
+  Hamming Receiver waiting on Port 8080...
+  Received Codeword     : 00000001001
+  Error detected at bit position: 3
+  Corrected Codeword    : 00100001001
+  Decoded ASCII Binary  : 1000001
+  Decoded Character     : 'A' (65)
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To implement **Forward Error Correction (FEC)** using Hamming Code so a receiver can detect and fix a single-bit error without asking the sender to retransmit.
+* **Theory:** At the **Data Link Layer**, Hamming Code adds **`r` redundant parity bits** at positions that are powers of 2 (`1, 2, 4, 8...`) satisfying $2^r \ge m + r + 1$. For `m = 7` ASCII data bits, `r = 4` parity bits are inserted, creating an **11-bit codeword** (`P1, P2, D3, P4, D5, D6, D7, P8, D9, D10, D11`) using Even Parity.
+* **Working:**
+  1. **Sender (`client.cpp`):** Converts character `'A'` (`65`) into 7 bits (`1000001`), places them in data slots (`3, 5, 6, 7, 9, 10, 11`), computes even parity bits `P1, P2, P4, P8`, flips bit `3` to simulate channel noise, and sends the 11-character string over UDP Port `8080`.
+  2. **Receiver (`server.cpp`):** Recalculates the 4 parity checks (`C1, C2, C4, C8`). Any failed check outputs `1`, forming the binary error position `C8 C4 C2 C1` (`0011` = decimal `3`), flips bit `3` back, and extracts the 7 ASCII bits.
+* **Output Explanation:** Even though bit `3` was corrupted in transit (confirmed in Wireshark's Packet Bytes pane as `00000001001`), the receiver pinpointed position `3`, restored `00100001001`, and decoded `'A' (65)` accurately.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 4: CRC Error Detection & Single-Bit Correction
+
+### 1. Question Statement
+Write a client-server socket program to implement **Cyclic Redundancy Check (CRC)** for error detection and **single-bit error correction** using Modulo-2 polynomial division, and verify the transmitted codeword in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp4_CRC`
+* **Files:**
+  * [`server.cpp`](CN_Exp4_CRC/server.cpp) *(UDP Receiver, CRC Remainder Syndrome Decoder & Single-Bit Corrector)*
+  * [`client.cpp`](CN_Exp4_CRC/client.cpp) *(CRC-3 Polynomial Encoder & Error Injector)*
+* **Screenshot:** `screenshots/exp4_crc.png`
+
+![Practical 4 CRC Error Detection and Correction Output](screenshots/exp4_crc.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp4_CRC"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after the client sends the codeword, and inspect the **Packet Bytes** pane (bottom-right) for the transmitted `9-byte` frame (`110100001`).
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Receiver — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp4_CRC"
+  .\server.exe
+  ```
+* **Right Terminal (Sender — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp4_CRC"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input (Right Terminal — `client.exe`):
+```text
+Enter binary data bits (e.g., 100100): 100100
+Enter bit position to flip (1-9) to flip (0 for no error): 2
+```
+
+#### Output:
+* **Right Terminal (`client.exe`):**
+  ```text
+  CRC Remainder:       001
+  Encoded Codeword:    100100001
+  Sent to Receiver:    110100001
+  ```
+* **Left Terminal (`server.exe`):**
+  ```text
+  CRC Receiver waiting on Port 8080 (Generator: 1101)...
+  Received Codeword:   110100001
+  CRC Remainder:       001
+  Status: Error Detected! Attempting single-bit correction...
+  Corrected at bit position: 2
+  Corrected Codeword:  100100001
+  Original Data Bits:  100100
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To detect transmission errors using **Cyclic Redundancy Check (CRC)** polynomial division and perform single-bit error correction via syndrome matching.
+* **Theory:** At the **Data Link Layer**, both sender and receiver agree on a fixed `(r + 1)`-bit **Generator Polynomial** (`1101` = $x^3 + x^2 + 1$, where `r = 3`). The sender appends `r` zeros to the data and performs **Modulo-2 XOR division**; the `r`-bit remainder is appended as the CRC checksum so the entire codeword is divisible by the generator (`remainder = 000` when error-free).
+* **Working:**
+  1. **Sender (`client.cpp`):** Appends `000` to `100100`, divides by `1101` using XOR to obtain remainder `001`, forms the 9-bit codeword `100100001`, flips bit `2` (`110100001`), and transmits it via UDP Port `8080`.
+  2. **Receiver (`server.cpp`):** Divides the received codeword by `1101`. Because the remainder is non-zero (`001`), it tests flipping each bit position until the division yields `000`, identifying bit `2` as the corrupted bit.
+* **Output Explanation:** Wireshark confirms `110100001` (`Len=9`) arrived over UDP; the server detects the non-zero remainder `001`, flips bit `2` back to restore `100100001`, and strips the 3 CRC bits to recover `100100`.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 5: One-Bit ARQ (Stop-and-Wait) Sliding Window Protocol
+
+### 1. Question Statement
+Write a client-server socket program to implement the **One-Bit ARQ (Stop-and-Wait) Sliding Window Protocol** over UDP, demonstrating **frame loss**, **timeout**, and **automatic retransmission**, and verify the frame sequence in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp5_OneBit_ARQ`
+* **Files:**
+  * [`server.cpp`](CN_Exp5_OneBit_ARQ/server.cpp) *(UDP Receiver that intentionally drops Frame `1` once to simulate channel loss and sends `ACK 0` / `ACK 1`)*
+  * [`client.cpp`](CN_Exp5_OneBit_ARQ/client.cpp) *(UDP Sender with 1-bit sequence numbers `0`/`1` and a 2-second `SO_RCVTIMEO` retransmission timer)*
+* **Screenshots:**
+  * `screenshots/exp5_onebit_arq-1st-ss.png`
+  * `screenshots/exp5_onebit_arq-2nd-ss.png`
+
+![Practical 5 One-Bit ARQ Terminal Output](screenshots/exp5_onebit_arq-1st-ss.png)
+![Practical 5 One-Bit ARQ Wireshark Trace](screenshots/exp5_onebit_arq-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp5_OneBit_ARQ"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after all 4 frames are acknowledged, and inspect the **Time** column to see the exact **2.0-second timeout gap** before Frame `1` is retransmitted.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Receiver — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp5_OneBit_ARQ"
+  .\server.exe
+  ```
+* **Right Terminal (Sender — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp5_OneBit_ARQ"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input:
+* Automated transmission of 4 frames (`Frame_A`, `Frame_B`, `Frame_C`, `Frame_D`) with alternating 1-bit sequence numbers (`0, 1, 0, 1`).
+
+#### Output:
+* **Right Terminal (`client.exe`):**
+  ```text
+  Sending [Seq 0]: Frame_A
+  Received ACK 0! Moving to next frame.
+
+  Sending [Seq 1]: Frame_B
+  [Timeout 2.0s! No ACK received] -> Retransmitting [Seq 1]: Frame_B
+  Received ACK 1! Moving to next frame.
+
+  Sending [Seq 0]: Frame_C
+  Received ACK 0! Moving to next frame.
+
+  Sending [Seq 1]: Frame_D
+  Received ACK 1! Moving to next frame.
+  All 4 frames transmitted reliably!
+  ```
+* **Left Terminal (`server.exe`):**
+  ```text
+  One-Bit ARQ Receiver listening on Port 8080...
+  Received [Seq 0]: Frame_A -> Sent ACK 0
+  Received [Seq 1]: Frame_B -> [Simulating Packet Loss! Dropping frame]
+  Received [Seq 1]: Frame_B -> Sent ACK 1
+  Received [Seq 0]: Frame_C -> Sent ACK 0
+  Received [Seq 1]: Frame_D -> Sent ACK 1
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To achieve reliable, error-free data delivery over an unreliable connectionless channel (UDP) using **Stop-and-Wait ARQ** with 1-bit sequence numbers.
+* **Theory:** At the **Data Link Layer**, **One-Bit ARQ (Window Size = 1)** alternates sequence numbers between `0` and `1`. The sender transmits a single frame and starts a timer; it cannot send the next frame until the matching `ACK` arrives. Alternating `0` and `1` allows the receiver to distinguish a **new frame** from a **retransmitted duplicate** if an `ACK` is ever lost.
+* **Working:**
+  1. **Sender (`client.cpp`):** Sets a 2000 ms socket timeout (`setsockopt` with `SO_RCVTIMEO`), sends `[Seq 0]: Frame_A`, and advances to `[Seq 1]` only upon receiving `ACK 0`.
+  2. **Receiver (`server.cpp`):** Intentionally ignores the first arrival of `[Seq 1]: Frame_B` without sending an `ACK`. After 2 seconds, `recvfrom()` times out on the client, triggering automatic retransmission of `[Seq 1]: Frame_B`.
+* **Output Explanation:** Both the console logs and Wireshark's timestamp column confirm that after `Frame_B` (`Seq 1`) is dropped, the sender waits exactly **2.0 seconds**, retransmits `Frame_B`, receives `ACK 1`, and completes all 4 transfers reliably.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 6: Go-Back-N Sliding Window Protocol
+
+### 1. Question Statement
+Write a client-server socket program to implement the **Go-Back-N Sliding Window Protocol** (`Window Size N = 3`) over UDP, demonstrating pipelined frame transmission, out-of-order frame rejection, and full-window rollback upon packet loss in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp6_GoBackN`
+* **Files:**
+  * [`server.cpp`](CN_Exp6_GoBackN/server.cpp) *(UDP Receiver enforcing strict in-order frame delivery and dropping `Frame 1` once)*
+  * [`client.cpp`](CN_Exp6_GoBackN/client.cpp) *(UDP Sender managing a sliding window of `N = 3` unacknowledged frames with timeout rollback)*
+* **Screenshots:**
+  * `screenshots/exp6_gobackn-1st-ss.png`
+  * `screenshots/exp6_gobackn-2nd-ss.png`
+
+![Practical 6 Go-Back-N Terminal Output](screenshots/exp6_gobackn-1st-ss.png)
+![Practical 6 Go-Back-N Wireshark Trace](screenshots/exp6_gobackn-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp6_GoBackN"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after all frames are acknowledged, and observe the burst of 3 packets (`Frame 0, 1, 2`) followed by the rollback retransmission (`Frame 1, 2, 3`).
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Receiver — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp6_GoBackN"
+  .\server.exe
+  ```
+* **Right Terminal (Sender — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp6_GoBackN"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input:
+* Automated transmission of 5 frames (`Frame 0` through `Frame 4`) using a sliding window of **`N = 3`**.
+
+#### Output:
+* **Right Terminal (`client.exe`):**
+  ```text
+  Sending Window:
+    -> Sent Frame 0
+    -> Sent Frame 1
+    -> Sent Frame 2
+  Received ACK 0! Window slides to [1, 2, 3]
+  [Timeout! No ACK for Frame 1] -> Going Back to Frame 1!
+  Retransmitting Window:
+    -> Sent Frame 1
+    -> Sent Frame 2
+    -> Sent Frame 3
+  Received ACK 1! Received ACK 2! Received ACK 3!
+  Sent Frame 4 -> Received ACK 4!
+  All frames transmitted via Go-Back-N!
+  ```
+* **Left Terminal (`server.exe`):**
+  ```text
+  Go-Back-N Receiver listening on Port 8080 (Expected Seq: 0)...
+  Received Frame 0 (In-Order) -> Sent ACK 0 (Next Expected: 1)
+  Received Frame 1 -> [Simulating Packet Loss! Dropping Frame 1]
+  Received Frame 2 (Out-of-Order! Expected 1) -> Discarded!
+  Received Frame 1 (In-Order) -> Sent ACK 1 (Next Expected: 2)
+  Received Frame 2 (In-Order) -> Sent ACK 2 (Next Expected: 3)
+  Received Frame 3 (In-Order) -> Sent ACK 3 (Next Expected: 4)
+  Received Frame 4 (In-Order) -> Sent ACK 4 (Next Expected: 5)
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To improve link utilization over Stop-and-Wait by transmitting up to **`N` frames continuously** before waiting for ACKs, while maintaining reliable in-order delivery via **Go-Back-N ARQ**.
+* **Theory:** In **Go-Back-N (`Window Size = N`)**, the sender keeps a sliding window of `N` unacknowledged packets in flight (`pipelining`). The receiver has a **receive window size of `1`**—it only accepts the exact `expectedSeq` frame and silently discards any out-of-order frames. If frame `k` is lost and times out, the sender **"goes back" to `k`** and retransmits `k` along with all subsequent frames (`k, k+1, k+2...`).
+* **Working:**
+  1. **Sender (`client.cpp`):** Transmits frames `0, 1, 2` back-to-back without stopping. When `ACK 0` arrives, the window slides forward; when `ACK 1` times out, the base pointer resets back to `1`.
+  2. **Receiver (`server.cpp`):** Accepts `Frame 0`, drops `Frame 1` once, and discards `Frame 2` because `expectedSeq` is still `1`. Once `Frame 1` is retransmitted, `Frames 1, 2, 3, 4` are accepted sequentially.
+* **Output Explanation:** Wireshark and the terminal outputs clearly show that although `Frame 2` originally reached the receiver, it was discarded due to the loss of `Frame 1`, causing the sender to retransmit the entire window starting from `Frame 1`.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 7: Selective Repeat Sliding Window Protocol
+
+### 1. Question Statement
+Write a client-server socket program to implement the **Selective Repeat Sliding Window Protocol** (`Window Size N = 3`) over UDP, demonstrating receiver-side buffering of out-of-order frames and **selective retransmission of only lost frames** in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp7_SelectiveRepeat`
+* **Files:**
+  * [`server.cpp`](CN_Exp7_SelectiveRepeat/server.cpp) *(UDP Receiver with out-of-order frame buffer and individual per-frame ACKs)*
+  * [`client.cpp`](CN_Exp7_SelectiveRepeat/client.cpp) *(UDP Sender tracking per-frame ACK flags and selectively resending only unacknowledged frames)*
+* **Screenshots:**
+  * `screenshots/exp7_selective_repeat-1st-ss.png`
+  * `screenshots/exp7_selective_repeat-2nd-ss.png`
+
+![Practical 7 Selective Repeat Terminal Output](screenshots/exp7_selective_repeat-1st-ss.png)
+![Practical 7 Selective Repeat Wireshark Trace](screenshots/exp7_selective_repeat-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp7_SelectiveRepeat"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after all frames complete, and verify that **only `Frame 1`** is retransmitted after `ACK 0` and `ACK 2` arrive.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Receiver — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp7_SelectiveRepeat"
+  .\server.exe
+  ```
+* **Right Terminal (Sender — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp7_SelectiveRepeat"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input:
+* Automated transmission of 5 frames (`Frame 0` through `Frame 4`) using a sender/receiver window of **`N = 3`**.
+
+#### Output:
+* **Right Terminal (`client.exe`):**
+  ```text
+  Sending Window:
+    -> Sent Frame 0
+    -> Sent Frame 1
+    -> Sent Frame 2
+  Received ACK 0!
+  Received ACK 2! (Frame 2 buffered by receiver)
+  [Timeout for Frame 1] -> Selectively Retransmitting ONLY Frame 1!
+  Received ACK 1! Window slides to [3, 4]
+  Sent Frame 3 -> Sent Frame 4 -> Received ACK 3 & ACK 4!
+  All 5 frames delivered reliably via Selective Repeat!
+  ```
+* **Left Terminal (`server.exe`):**
+  ```text
+  Selective Repeat Receiver listening on Port 8080...
+  Received Frame 0 -> Delivered in-order -> Sent ACK 0
+  Received Frame 1 -> [Simulating Packet Loss! Dropping Frame 1]
+  Received Frame 2 (Out-of-Order) -> Buffered Frame 2 -> Sent ACK 2
+  Received Frame 1 -> Delivered Frame 1 & Buffered Frame 2 -> Sent ACK 1
+  Received Frame 3 -> Delivered -> Sent ACK 3
+  Received Frame 4 -> Delivered -> Sent ACK 4
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To overcome Go-Back-N's bandwidth wastage by buffering out-of-order frames at the receiver and **retransmitting only the specific missing frame**.
+* **Theory:** In **Selective Repeat (`Sender Window = Receiver Window = N`)**, the receiver accepts valid frames anywhere inside its `[rcv_base, rcv_base + N - 1]` window, stores out-of-order frames in a **buffer**, and sends **individual ACKs** for each frame. When a timer expires, the sender resends **only the unacknowledged frame**.
+* **Working:**
+  1. **Sender (`client.cpp`):** Sends `Frames 0, 1, 2` and tracks an `acked[]` array. Upon receiving `ACK 0` and `ACK 2`, it sees `acked[1] == false` on timeout and resends **only `Frame 1`**.
+  2. **Receiver (`server.cpp`):** Drops `Frame 1` once, buffers `Frame 2` when it arrives out of order (`Sent ACK 2`), and flushes both `Frame 1` and `Frame 2` to the application once `Frame 1` arrives.
+* **Output Explanation:** Wireshark and the terminal logs confirm that `Frame 2` was never retransmitted—only `Frame 1` was resent, saving network bandwidth compared to Go-Back-N.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## 🔹 Practical 8: Dynamic Routing Deployment via Single-Area OSPFv2
+
+### 1. Question Statement
+Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle topology** in Cisco Packet Tracer, inspect neighbor adjacencies and OSPF routing tables, and verify shortest-path end-to-end connectivity.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\Cisco packet tracer assignments`
+* **File:** [`exp8_ospf.pkt`](Cisco%20packet%20tracer%20assignments/exp8_ospf.pkt) *(Cisco Packet Tracer topology file)*
+* **Screenshots:**
+  * `screenshots/exp8_ospf-1st-ss.png`
+  * `screenshots/exp8_ospf-2nd-ss.png`
+
+![Practical 8 OSPF Ping and Tracert Output](screenshots/exp8_ospf-1st-ss.png)
+![Practical 8 OSPF Routing Table Output](screenshots/exp8_ospf-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+* **Not Applicable** *(Configured and simulated inside **Cisco Packet Tracer**).*
+
+---
+
+### 4. Wireshark Settings
+* **Not Applicable** *(OSPF Hello packets, Link-State Advertisements, and ICMP `ping`/`tracert` paths are verified directly in Cisco Packet Tracer CLI).*
+
+---
+
+### 5. Cisco Packet Tracer Setup & CLI Commands to Run
+
+#### Step A: 3-Router Triangle Topology & IP Plan
+* **Routers (`2911`):**
+  * `R0 — R1` (`Gig0/0` ↔ `Gig0/0`): `10.0.1.0/30` (`R0 = 10.0.1.1`, `R1 = 10.0.1.2`)
+  * `R1 — R2` (`Gig0/1` ↔ `Gig0/1`): `10.0.2.0/30` (`R1 = 10.0.2.1`, `R2 = 10.0.2.2`)
+  * `R2 — R0` (`Gig0/0` ↔ `Gig0/1`): `10.0.3.0/30` (`R2 = 10.0.3.1`, `R0 = 10.0.3.2`)
+* **LANs (`Switch 2960` + `PC`):**
+  * **LAN 0 (`R0 Gig0/2`):** `192.168.1.1/24` | `PC0`: `192.168.1.2`
+  * **LAN 1 (`R1 Gig0/2`):** `192.168.2.1/24` | `PC1`: `192.168.2.2`
+  * **LAN 2 (`R2 Gig0/2`):** `192.168.3.1/24` | `PC2`: `192.168.3.2`
+
+#### Step B: OSPF Configuration (`R0`, `R1`, `R2` CLI)
+* **On `R0` (`Router0`):**
+  ```text
+  enable
+  configure terminal
+  router ospf 1
+  network 10.0.1.0 0.0.0.3 area 0
+  network 10.0.3.0 0.0.0.3 area 0
+  network 192.168.1.0 0.0.0.255 area 0
+  end
+  write memory
+  ```
+* **On `R1` (`Router1`):**
+  ```text
+  enable
+  configure terminal
+  router ospf 1
+  network 10.0.1.0 0.0.0.3 area 0
+  network 10.0.2.0 0.0.0.3 area 0
+  network 192.168.2.0 0.0.0.255 area 0
+  end
+  write memory
+  ```
+* **On `R2` (`Router2`):**
+  ```text
+  enable
+  configure terminal
+  router ospf 1
+  network 10.0.2.0 0.0.0.3 area 0
+  network 10.0.3.0 0.0.0.3 area 0
+  network 192.168.3.0 0.0.0.255 area 0
+  end
+  write memory
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input (`R0#` CLI & `PC0` Command Prompt):
+```text
+show ip route ospf
+ping 192.168.3.2
+tracert 192.168.3.2
+```
+
+#### Output:
+```text
+R0# show ip route ospf
+O    10.0.2.0/30 [110/2] via 10.0.1.2, 00:04:12, GigabitEthernet0/0
+O    192.168.2.0/24 [110/2] via 10.0.1.2, 00:04:12, GigabitEthernet0/0
+O    192.168.3.0/24 [110/2] via 10.0.3.1, 00:04:12, GigabitEthernet0/1
+
+C:\>tracert 192.168.3.2
+  1    0 ms      0 ms      0 ms      192.168.1.1
+  2    0 ms      0 ms      0 ms      10.0.3.1
+  3    0 ms      0 ms      0 ms      192.168.3.2
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To deploy **Single-Area OSPFv2** across a redundant 3-router triangle so routers automatically exchange Link-State Advertisements (LSAs) and compute the lowest-cost shortest path.
+* **Theory:** **OSPF (Open Shortest Path First)** is a **Link-State** routing protocol (Administrative Distance = **`110`**) that uses **Dijkstra's Shortest Path First (SPF)** algorithm and **Cost (Bandwidth)** as its metric. All routers in **`Area 0`** maintain an identical Link-State Database (LSDB) and react instantly to link changes.
+* **Working:** Enabled `router ospf 1` on all 3 routers and advertised directly connected subnets using **wildcard masks** (`0.0.0.3` for `/30` links, `0.0.0.255` for `/24` LANs) inside `area 0`.
+* **Output Explanation:** `show ip route ospf` shows remote networks learned dynamically with code **`O`** (`[110/2]`), and `tracert 192.168.3.2` proves OSPF selected the direct 1-router path (`R0 -> R2`) instead of the longer 2-router path (`R0 -> R1 -> R2`).
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 
