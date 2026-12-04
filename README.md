@@ -101,6 +101,74 @@ g++ client.cpp -o client.exe -lws2_32
 
 ---
 
+## 🔹 Practical 1: Line Coding Schemes
+
+### 1. Question Statement
+Write a program to implement digital **Line Coding Schemes**: **Unipolar NRZ**, **Polar NRZ-L**, **Polar NRZ-I**, **Bipolar AMI**, **Manchester**, and **Differential Manchester**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical` *(Root directory)*
+* **File:** [`practical 1.cpp`](practical%201.cpp) *(Source code already present in folder)*
+* **Screenshot:** `screenshots/exp1_line_coding.png`
+
+![Practical 1 Line Coding Output](screenshots/exp1_line_coding.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`) and run:
+```powershell
+cd "D:\sem5\CN\cn practical"
+g++ "practical 1.cpp" -o practical1.exe
+```
+
+---
+
+### 4. Wireshark Settings
+* **Not Applicable** *(Practical 1 runs locally in the console to demonstrate Physical Layer bit-to-voltage signal encoding without network sockets).*
+
+---
+
+### 5. Terminal Commands to Start & Run
+* **Single Terminal** *(No split terminal needed)*:
+  ```powershell
+  .\practical1.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input:
+```text
+Enter binary data stream: 1011001
+```
+
+#### Output:
+```text
+Input Bits          :  1   0   1   1   0   0   1
+1. Unipolar NRZ     : +1   0  +1  +1   0   0  +1
+2. Polar NRZ-L      : +1  -1  +1  +1  -1  -1  +1
+3. Polar NRZ-I      : -1  -1  +1  -1  -1  -1  +1
+4. Bipolar AMI      : +1   0  -1  +1   0   0  -1
+5. Manchester       : -1,+1  +1,-1  -1,+1  -1,+1  +1,-1  +1,-1  -1,+1
+6. Diff. Manchester : -1,+1  -1,+1  +1,-1  -1,+1  -1,+1  -1,+1  +1,-1
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To convert binary data (`0`s and `1`s) into electrical voltage signals (`+V`, `0V`, `-V`) for physical wire transmission and compare signal properties across six line coding schemes.
+* **Theory:** At the **Physical Layer**, computers cannot send raw `0`s and `1`s over a cable—they must encode bits into voltage levels. Basic schemes (Unipolar/Polar) suffer from **DC component buildup** and **loss of clock sync** during long strings of identical bits, while **Bipolar AMI** removes DC buildup and **Manchester** schemes guarantee self-clocking mid-bit transitions.
+* **Working:** The program reads a binary string and maps each bit to voltage levels:
+  * **Unipolar:** `1 = +V`, `0 = 0`
+  * **Polar NRZ-L:** `1 = +V`, `0 = -V` | **NRZ-I:** `1` inverts voltage, `0` keeps previous voltage
+  * **Bipolar AMI:** `0 = 0`, `1` alternates between `+V` and `-V`
+  * **Manchester / Diff. Manchester:** Splits each bit into two halves (`+V/-V` or `-V/+V`) so a transition always occurs in the middle of every bit.
+* **Output Explanation:** The console prints the exact sequence of voltage levels (`+1`, `0`, `-1`) generated for each scheme side-by-side, proving how differential and Manchester encodings maintain frequent transitions for receiver synchronization.
 
 
 
