@@ -158,3 +158,206 @@ g++ client.cpp -o client.exe -lws2_32
 
 ### 🔹 Practical 17: C++ `.pcap` Packet Analyzer (`CN_Exp17_Packet_Analyzer`)
 * **File:** `analyzer.cpp` | **Compile & Run:** `g++ analyzer.cpp -o analyzer.exe; .\analyzer.exe`
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------------------updated redme pls look--------------------------------
+
+# 🌐 SPPU Sem 5 — Computer Networks Practicals (Complete Lab Guide)
+
+Complete, beginner-friendly C++ (Winsock2), Wireshark, and Cisco Packet Tracer implementations for all **19 Computer Networks Lab Practicals**, complete with step-by-step instructions, sample inputs/outputs, and ready-to-memorize viva scripts.
+
+---
+
+## 🦈 Quick Wireshark Capture Reference (For All Socket Practicals)
+1. **Compile First (Do NOT run `.exe` yet):**
+   ```powershell
+   g++ server.cpp -o server.exe -lws2_32
+   g++ client.cpp -o client.exe -lws2_32
+   ```
+2. **Start Wireshark Capture:**
+   * Local C++ (`127.0.0.1`): Double-click **`Adapter for loopback traffic capture`**.
+   * Live Internet/DNS (`Exp 14`, `Exp 16`): Double-click **`Wi-Fi`**.
+   * Apply Display Filter: `udp.port == 8080` (UDP), `tcp.port == 8080` (TCP), or `dns` (DNS).
+3. **Run & Stop:** Run `.\server.exe` (Left Terminal) $\rightarrow$ `.\client.exe` (Right Terminal) $\rightarrow$ Stop Wireshark (`Ctrl + E`).
+
+---
+
+## 🔹 Practical 1: Line Coding Schemes
+**Question Statement:** Write a program to implement various Line Coding Schemes (Unipolar, Polar NRZ-L, NRZ-I, Bipolar AMI, Manchester, and Differential Manchester).
+
+### 🛠️ Step-by-Step Process
+1. Open VS Code Terminal (`Ctrl + ~`) and go to the root folder:
+   ```powershell
+   cd "D:\sem5\CN\cn practical"
+   ```
+2. Compile and run `practical 1.cpp`:
+   ```powershell
+   g++ "practical 1.cpp" -o practical1.exe
+   .\practical1.exe
+   ```
+3. Enter a binary bit sequence (e.g., `1011001`) when prompted.
+
+### 💻 Sample Input & Output
+* **Input:** `1011001`
+* **Output:**
+  * `Unipolar NRZ: +V  0  +V +V  0  0 +V`
+  * `Polar NRZ-L:  +V -V  +V +V -V -V +V`
+  * `Bipolar AMI:  +V  0  -V +V  0  0 -V`
+  * `Manchester:   +V-V -V+V +V-V +V-V -V+V -V+V +V-V`
+
+### 🎤 Viva Script (Explain to Examiner)
+* **What it is about:** Converting digital binary data (`0`s and `1`s) into electrical voltage signals (`+V`, `0`, `-V`) for physical wire transmission.
+* **What we did:** Wrote a C++ program that takes a binary string and maps each bit to voltage transitions according to Unipolar, Polar, Bipolar, and Manchester rules.
+* **Outcome:** Successfully generated digital signal representations showing how clock synchronization and DC components differ across encoding techniques.
+
+---
+
+## 🔹 Practical 2a: Windows Networking Commands
+**Question Statement:** Hands-on with networking commands: `ping`, `pathping`, `ipconfig`, `arp`, `netstat`, `nbtstat`, `nslookup`, `route`, `tracert`, and `nmap` (port check).
+
+### 🛠️ Step-by-Step Process
+1. Open VS Code Terminal (`Ctrl + ~`) and navigate to `CN_Exp2a_Commands`:
+   ```powershell
+   cd "D:\sem5\CN\cn practical\CN_Exp2a_Commands"
+   ```
+2. Run the diagnostic commands one by one:
+   ```powershell
+   ipconfig /all
+   ping -n 3 google.com
+   arp -a
+   netstat -an | Select-Object -First 15
+   nbtstat -n
+   nslookup google.com
+   route print -4
+   tracert -h 5 -d google.com
+   pathping -n -q 2 -p 100 -h 4 google.com
+   Test-NetConnection -ComputerName google.com -Port 443
+   ```
+
+### 💻 Sample Input & Output
+* **Input:** `nslookup google.com` / `ping -n 2 google.com`
+* **Output:** Resolves `google.com` to `142.250.146.100`, returns `0% packet loss`, lists router hops via `tracert`, and confirms `TcpTestSucceeded : True` on Port `443`.
+
+### 🎤 Viva Script (Explain to Examiner)
+* **What it is about:** Using built-in OS command-line tools to inspect network configuration, troubleshoot connectivity, and trace packet paths.
+* **What we did:** Executed 10 diagnostic commands to check our PC's IP/MAC (`ipconfig`), local IP-to-MAC cache (`arp`), active ports (`netstat`), DNS resolution (`nslookup`), routing table (`route`), hop path (`tracert`/`pathping`), and open ports.
+* **Outcome:** Verified complete end-to-end network diagnostics and port reachability from the command line.
+
+---
+
+## 🔹 Practical 2b: Switch & Router Configuration + VLAN Port Assignment
+**Question Statement:** Configure a Switch and Router in Cisco Packet Tracer and demonstrate Switch Port Assignment (VLANs) with Inter-VLAN routing.
+
+### 🛠️ Step-by-Step Process
+1. Open `Cisco packet tracer assignments/exp2b_switch_router_vlan.pkt` in **Cisco Packet Tracer**.
+2. **Topology:** `1 Router (2911)` + `1 Switch (2960)` + `4 PCs`.
+   * **VLAN 10 (Sales):** `PC0` (`192.168.10.2`), `PC1` (`192.168.10.3`), Gateway `192.168.10.1` $\rightarrow$ assigned to ports `Fa0/1 - 2`.
+   * **VLAN 20 (IT):** `PC2` (`192.168.20.2`), `PC3` (`192.168.20.3`), Gateway `192.168.20.1` $\rightarrow$ assigned to ports `Fa0/3 - 4`.
+   * **Trunk Link:** `Switch Fa0/24` $\leftrightarrow$ `Router Gig0/0` configured with Router-on-a-Stick sub-interfaces (`Gig0/0.10` & `Gig0/0.20`).
+3. Open `PC0` $\rightarrow$ **Desktop $\rightarrow$ Command Prompt** and run `ping 192.168.10.3` and `ping 192.168.20.3`.
+
+### 💻 Sample Input & Output
+* **Input:** `ping 192.168.20.3` from `PC0` (`192.168.10.2`)
+* **Output:** `Reply from 192.168.20.3: bytes=32 time<1ms TTL=127` (`0% loss`).
+
+### 🎤 Viva Script (Explain to Examiner)
+* **What it is about:** Dividing a single physical switch into separate logical broadcast domains (VLANs) and routing traffic between them.
+* **What we did:** Assigned switch ports `Fa0/1-2` to VLAN 10 (Sales) and `Fa0/3-4` to VLAN 20 (IT), set `Fa0/24` as an 802.1Q trunk, and configured sub-interfaces on the router.
+* **Outcome:** Achieved isolated Layer-2 departments while enabling full Layer-3 communication across VLANs (`TTL=127`).
+
+---
+
+## 🔹 Practical 3: 7-Bit ASCII Hamming Code Error Detection & Correction
+**Question Statement:** Write a client-server socket program to encode a 7-bit ASCII character using Hamming Code, simulate a single-bit error, and detect/correct it at the receiver, verifying the transmission in Wireshark.
+
+### 🛠️ Step-by-Step Process
+1. Go to folder `CN_Exp3_Hamming_Code` (`server.cpp`, `client.cpp`) and compile:
+   ```powershell
+   cd "D:\sem5\CN\cn practical\CN_Exp3_Hamming_Code"
+   g++ server.cpp -o server.exe -lws2_32
+   g++ client.cpp -o client.exe -lws2_32
+   ```
+2. Start **Wireshark** on **Loopback** with filter `udp.port == 8080`.
+3. Run `.\server.exe` (Left Terminal) and `.\client.exe` (Right Terminal).
+4. Enter character **`A`** and error bit position **`3`**, then stop Wireshark.
+
+### 💻 Sample Input & Output
+* **Client Input:** Character = `A` (ASCII `65` = `1000001`), Flip bit = `3`
+* **Client Output:** Encoded 11-bit Hamming Code = `00100001001` $\rightarrow$ Transmitted with error = `00000001001`
+* **Server Output:** `Error detected at bit position: 3` $\rightarrow$ Corrected code = `00100001001` $\rightarrow$ Decoded Character = `'A' (65)`
+
+### 🎤 Viva Script (Explain to Examiner)
+* **What it is about:** Single-bit error detection and automatic correction using redundant parity bits.
+* **What we did:** Placed 4 parity bits at powers of 2 (`1, 2, 4, 8`) inside a 7-bit ASCII character to make an 11-bit codeword, flipped one bit during UDP transmission, and verified parity at the receiver.
+* **Outcome:** The receiver calculated the binary syndrome of failed parity checks, pinpointed bit `3`, flipped it back, and recovered `'A'`.
+
+---
+
+## 🔹 Practical 4: CRC Error Detection & Single-Bit Correction
+**Question Statement:** Write a socket program to implement Cyclic Redundancy Check (CRC) for error detection and single-bit error correction, and capture packets in Wireshark.
+
+### 🛠️ Step-by-Step Process
+1. Go to `CN_Exp4_CRC` (`server.cpp`, `client.cpp`) and compile:
+   ```powershell
+   cd "D:\sem5\CN\cn practical\CN_Exp4_CRC"
+   g++ server.cpp -o server.exe -lws2_32
+   g++ client.cpp -o client.exe -lws2_32
+   ```
+2. Start **Wireshark** on **Loopback** (`udp.port == 8080`).
+3. Run `.\server.exe` and `.\client.exe`, enter 4-bit data **`1011`** and flip bit **`2`**, then stop Wireshark.
+
+### 💻 Sample Input & Output
+* **Client Input:** Data = `1011`, Generator Polynomial = `1011`, Flip bit = `2`
+* **Client Output:** CRC-3 Remainder = `000` $\rightarrow$ Transmitted Codeword = `1111000`
+* **Server Output:** Non-zero remainder syndrome maps to bit `2` $\rightarrow$ Corrected Data = `1011`
+
+### 🎤 Viva Script (Explain to Examiner)
+* **What it is about:** Detecting burst/single-bit transmission errors using polynomial Modulo-2 binary division.
+* **What we did:** Appended `r` zeros to the data, divided by a 4-bit generator polynomial (`1011`) using XOR to get the CRC remainder, injected a 1-bit flip, and matched the receiver's remainder syndrome.
+* **Outcome:** Detected the non-zero remainder at the receiver, mapped the syndrome to the exact corrupted bit position, and restored the original data.
+
+---
+
+## 🔹 Practical 5: One-Bit ARQ (Stop-and-Wait) Sliding Window Protocol
+**Question Statement:** Implement One-Bit ARQ (Stop-and-Wait) protocol over UDP sockets demonstrating frame loss, timeout, and retransmission with Wireshark capture.
+
+### 🛠️ Step-by-Step Process
+1. Go to `CN_Exp5_OneBit_ARQ` (`server.cpp`, `client.cpp`) and compile:
+   ```powershell
+   cd "D:\sem5\CN\cn practical\CN_Exp5_OneBit_ARQ"
+   g++ server.cpp -o server.exe -lws2_32
+   g++ client.cpp -o client.exe -lws2_32
+   ```
+2. Start **Wireshark** on **Loopback** (`udp.port == 8080`).
+3. Run `.\server.exe` first, then `.\client.exe`, and stop Wireshark once all 4 frames complete.
+
+### 💻 Sample Input & Output
+* **Client Output:**
+  * `Sent Frame 0 -> Received ACK 0`
+  * `Sent Frame 1 -> [Timeout 2s! Retransmitting Frame 1] -> Received ACK 1`
+  * `Sent Frame 0 -> Received ACK 0`
+* **Server Output:** Intentionally drops Frame `1` once to trigger timeout, then accepts retransmitted Frame `1` and sends `ACK 1`.
+
+### 🎤 Viva Script (Explain to Examiner)
+* **What it is about:** Reliable flow control where the sender transmits one frame at a time and waits for an acknowledgment (`ACK`) before sending the next.
+
