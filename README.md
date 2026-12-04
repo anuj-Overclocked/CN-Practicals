@@ -76,6 +76,8 @@ g++ client.cpp -o client.exe -lws2_32
 * **Compile:** `g++ server.cpp -o server.exe -lws2_32` and `g++ client.cpp -o client.exe -lws2_32`
 * **Sample Input:** Character `A` (`1000001`), Flip bit `3` $\rightarrow$ **Output:** Detects error at bit `3`, flips it back, and recovers `'A' (65)`.
 * **Viva Explanation:** Inserts 4 parity bits at powers of 2 (`1, 2, 4, 8`) into 7 ASCII data bits (`11-bit` codeword). Receiver recalculates parity checks; their binary sum gives the exact corrupted bit position.
+![Practical 3 Hamming Code Output](screenshots/exp3_hamming.png)
+
 
 ### 🔹 Practical 4: CRC Error Detection & Correction (`CN_Exp4_CRC`)
 * **Files:** `server.cpp` (Syndrome Decoder), `client.cpp` (CRC-3 Encoder)
