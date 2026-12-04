@@ -1651,5 +1651,568 @@ Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+## 🔹 Practical 14: Packet Header Analysis in Wireshark (Ethernet, IP, TCP, UDP)
 
+### 1. Question Statement
+Capture live network packets in **Wireshark** and perform detailed **Protocol Header Analysis** across Layer 2, Layer 3, and Layer 4: **Ethernet II**, **IPv4**, **TCP**, and **UDP**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp14_Packet_Headers` *(or live capture via Wireshark)*
+* **Files:** No `.cpp` source code required *(Uses live network traffic captured on your active **Wi-Fi** interface in **Wireshark**)*.
+* **Screenshots:**
+  * `screenshots/exp14_packet_headers-1st-ss.png`
+  * `screenshots/exp14_packet_headers-2nd-ss.png`
+
+![Practical 14 Ethernet and IPv4 Header Analysis](screenshots/exp14_packet_headers-1st-ss.png)
+![Practical 14 TCP and UDP Header Comparison](screenshots/exp14_packet_headers-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+* **Not Applicable** *(Performed directly by capturing live network packets in **Wireshark** and dissecting protocol headers).*
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click your active internet interface (**`Wi-Fi`**).
+2. Generate live **UDP** and **TCP** packets from your terminal (see Step 5 below).
+3. Click the **Red Square Stop button (`Ctrl + E`)** in Wireshark.
+4. Use these **Display Filters** in the top green bar to isolate each header type:
+   * **For UDP + IPv4 + Ethernet II:** `dns`
+   * **For TCP + IPv4 + Ethernet II:** `tcp.port == 80 || tcp.port == 443`
+5. Expand the middle **Packet Details** pane (`▶ Ethernet II`, `▶ Internet Protocol Version 4`, `▶ Transmission Control Protocol`, and `▶ User Datagram Protocol`) to inspect exact header fields and byte sizes.
+
+---
+
+### 5. Terminal Commands to Generate Live Traffic
+* **Single Terminal** *(Open VS Code Terminal with `Ctrl + ~` while Wireshark is capturing on `Wi-Fi`)*:
+  ```powershell
+  nslookup google.com
+  curl -I http://example.com
+  ```
+
+---
+
+### 6. Sample Input & Output (Dissected Header Fields)
+
+#### 1. Ethernet II Header (Layer 2 — 14 Bytes):
+```text
+Destination MAC : aa:bb:cc:11:22:33 (Default Gateway / Router MAC)
+Source MAC      : 44:55:66:77:88:99 (Host Wi-Fi Adapter MAC)
+Type            : IPv4 (0x0800)
+```
+
+#### 2. IPv4 Header (Layer 3 — 20 Bytes):
+```text
+Version         : 4
+Header Length   : 20 bytes (IHL = 5)
+Total Length    : 60 bytes
+Identification  : 0x4a12
+Flags           : 0x02 (Don't Fragment)
+Time to Live    : 64 / 128
+Protocol        : TCP (6)  or  UDP (17)
+Header Checksum : 0x7c91 [verified]
+Source IP       : 192.168.1.x
+Destination IP  : 142.250.146.100
+```
+
+#### 3. TCP Header (Layer 4 — 20 Bytes Minimum) vs. UDP Header (Layer 4 — 8 Bytes Fixed):
+```text
+--- TCP Header (Protocol = 6) ---          --- UDP Header (Protocol = 17) ---
+Source Port     : 54321                    Source Port     : 61234
+Destination Port: 80 (HTTP)                Destination Port: 53 (DNS)
+Sequence Number : 1 (relative)             Length          : 36 bytes
+Ack Number      : 1 (relative)             Checksum        : 0x3f2a
+Flags           : 0x018 (PSH, ACK)
+Window Size     : 64240
+Checksum        : 0x8b10
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To observe how application data is encapsulated across network layers and dissect the exact header fields of **Ethernet II**, **IPv4**, **TCP**, and **UDP** in Wireshark.
+* **Theory:** Every packet travels down the protocol stack wrapped in headers (**Encapsulation**):
+  * **Ethernet II (14 B):** Handles hop-to-hop local delivery using 48-bit MAC addresses and `EtherType 0x0800`.
+  * **IPv4 (20 B):** Handles end-to-end logical routing using 32-bit IP addresses, `TTL` (prevents infinite loops), and `Protocol` (`6` = TCP, `17` = UDP).
+  * **TCP (20–60 B) vs. UDP (8 B):** TCP carries heavy reliability headers (Sequence/Ack numbers, Window size, Control Flags), whereas UDP uses a minimal 8-byte header (Src Port, Dst Port, Length, Checksum) for low-latency delivery.
+* **Working:** While capturing live traffic on `Wi-Fi`, we ran `nslookup` (generates UDP Port `53` DNS packets) and `curl` (generates TCP Port `80` HTTP packets), then inspected the decoded tree and raw hex bytes in Wireshark.
+* **Output Explanation:** The middle and bottom panes of Wireshark visually map every byte of the frame to its exact protocol field, confirming `EtherType 0x0800`, `Protocol 6` vs `17`, and the 20-byte vs 8-byte transport header overhead.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 15: Subnetting & IP Addressing Scheme Verification
+
+### 1. Question Statement
+Implement **Subnetting** on a Class C network (**`192.168.10.0/24`**) in **Cisco Packet Tracer** by dividing it into **`/26` subnets** (`255.255.255.192`), assign IP addresses to hosts across multiple subnetworks, and test both **intra-subnet** and **inter-subnet** connectivity.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\Cisco packet tracer assignments`
+* **File:** [`exp15_subnetting.pkt`](Cisco%20packet%20tracer%20assignments/exp15_subnetting.pkt) *(Cisco Packet Tracer topology file)*
+* **Screenshots:**
+  * `screenshots/exp15_subnetting-1st-ss.png`
+  * `screenshots/exp15_subnetting-2nd-ss.png`
+
+![Practical 15 Subnetting Topology & Routing Table](screenshots/exp15_subnetting-1st-ss.png)
+![Practical 15 Inter-Subnet Ping Verification](screenshots/exp15_subnetting-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+* **Not Applicable** *(Built, configured, and verified visually and via Cisco IOS CLI inside **Cisco Packet Tracer**).*
+
+---
+
+### 4. Wireshark Settings
+* **Not Applicable** *(Connected subnet routes, ARP resolution, and ICMP `ping` packets across `/26` boundaries are verified directly inside Cisco Packet Tracer).*
+
+---
+
+### 5. Step-by-Step Cisco Packet Tracer Topology, Wiring & Configuration
+
+#### Step 1: Components Needed & How to Access Them (Bottom-Left Toolbar)
+1. **1 Router (`2911`):**
+   * Click **Network Devices** (top-left icon) → **Routers** (1st sub-icon) → drag **`2911`** onto the top-center of the canvas (`Subnet_Router`).
+2. **3 Switches (`2960`):**
+   * Click **Network Devices** → **Switches** (2nd sub-icon) → drag **`2960`** 3 times below the router: **`Switch0`** (Left), **`Switch1`** (Center), **`Switch2`** (Right).
+3. **3 End Devices (`PC`):**
+   * Click **End Devices** (2nd icon in top row) → **End Devices** (1st sub-icon) → drag **`PC`** below each switch: **`PC0`** (Subnet 1), **`PC1`** (Subnet 2), **`PC2`** (Subnet 3).
+
+---
+
+#### Step 2: Cable Type Used & Exact Port-to-Port Wiring
+Click **Connections** (Orange Lightning Bolt ⚡, 4th icon in top row) and select **Copper Straight-Through (`—` Solid Black Line)** for all 6 links (connecting unlike devices):
+
+| Connection Group | From Device & Port | Cable Used | To Device & Port |
+| :--- | :--- | :--- | :--- |
+| **Subnet 1 (Router → Switch)** | `Router0` (`GigabitEthernet0/0`) | **Copper Straight-Through (`—`)** | `Switch0` (`FastEthernet0/1`) |
+| **Subnet 1 (Switch → PC)** | `Switch0` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC0` (`FastEthernet0`) |
+| **Subnet 2 (Router → Switch)** | `Router0` (`GigabitEthernet0/1`) | **Copper Straight-Through (`—`)** | `Switch1` (`FastEthernet0/1`) |
+| **Subnet 2 (Switch → PC)** | `Switch1` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC1` (`FastEthernet0`) |
+| **Subnet 3 (Router → Switch)** | `Router0` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch2` (`FastEthernet0/1`) |
+| **Subnet 3 (Switch → PC)** | `Switch2` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC2` (`FastEthernet0`) |
+
+---
+
+#### Step 3: `/26` Subnetting Design & PC IP Configuration
+* **Base Network:** `192.168.10.0/24` → Borrow **2 host bits** (`s = 2`) → **`/26`** prefix
+* **Custom Subnet Mask:** `255.255.255.192` (`11111111.11111111.11111111.11000000`)
+* **Total Subnets:** 2² = 4 subnets | **Block Size:** 256 - 192 = 64 | **Usable Hosts/Subnet:** 2⁶ - 2 = 62
+
+Click each PC → **Desktop** tab → **IP Configuration** → enter the details below:
+
+| Subnet | Network ID | Broadcast ID | Router Gateway | PC Name | PC IPv4 Address | Subnet Mask |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Subnet 1** | `192.168.10.0/26` | `192.168.10.63` | `192.168.10.1` | **`PC0`** | `192.168.10.2` | `255.255.255.192` |
+| **Subnet 2** | `192.168.10.64/26` | `192.168.10.127` | `192.168.10.65` | **`PC1`** | `192.168.10.66` | `255.255.255.192` |
+| **Subnet 3** | `192.168.10.128/26` | `192.168.10.191` | `192.168.10.129` | **`PC2`** | `192.168.10.130` | `255.255.255.192` |
+
+---
+
+#### Step 4: Configure Gateway Interfaces on `Router0` (`Subnet_Router`)
+Click `Router0` → **CLI** tab → type **`no`** → press **Enter** → paste:
+```text
+enable
+configure terminal
+hostname Subnet_Router
+interface gigabitEthernet 0/0
+ip address 192.168.10.1 255.255.255.192
+no shutdown
+exit
+interface gigabitEthernet 0/1
+ip address 192.168.10.65 255.255.255.192
+no shutdown
+exit
+interface gigabitEthernet 0/2
+ip address 192.168.10.129 255.255.255.192
+no shutdown
+end
+write memory
+```
+
+---
+
+#### Step 5: How to Perform & Verify Output
+1. Click **Fast Forward Time (`>>`)** twice until all link triangles turn **green**.
+2. **Verify Connected `/26` Subnets:** Open `Router0` → **CLI** → run **`show ip route connected`**.
+3. **Test Inter-Subnet Pings:** Open `PC0` (`192.168.10.2`) → **Desktop** → **Command Prompt** → run **`ping 192.168.10.66`** and **`ping 192.168.10.130`**.
+
+---
+
+### 6. Sample Input & Output
+
+#### Input (`Subnet_Router#` CLI & `PC0` Command Prompt):
+```text
+show ip route connected
+ping 192.168.10.66
+ping 192.168.10.130
+```
+
+#### Output:
+```text
+Subnet_Router# show ip route connected
+C    192.168.10.0/26 is directly connected, GigabitEthernet0/0
+C    192.168.10.64/26 is directly connected, GigabitEthernet0/1
+C    192.168.10.128/26 is directly connected, GigabitEthernet0/2
+
+C:\>ping 192.168.10.66
+Reply from 192.168.10.66: bytes=32 time<1ms TTL=127
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+
+C:\>ping 192.168.10.130
+Reply from 192.168.10.130: bytes=32 time<1ms TTL=127
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To divide a single Class C IP network (`192.168.10.0/24`) into smaller **`/26` subnetworks** using subnetting and verify inter-subnet routing in Cisco Packet Tracer.
+* **Theory:** **Subnetting** borrows bits from the Host portion of an IP address and adds them to the Network prefix to create smaller, isolated broadcast domains and reduce wasted IP addresses. Borrowing **2 bits** changes `/24` (`255.255.255.0`) to **`/26` (`255.255.255.192`)**, creating **4 subnets** of **64 addresses each** (`62` usable hosts per subnet).
+* **Working:** Even though `PC0` (`192.168.10.2`), `PC1` (`192.168.10.66`), and `PC2` (`192.168.10.130`) all start with `192.168.10.x`, their `/26` subnet mask places them in **different logical networks**, forcing all traffic between them to pass through `Subnet_Router`.
+* **Output Explanation:** `show ip route connected` confirms three separate `/26` subnets (`0`, `64`, `128`), and `ping` replies show **`TTL=127`** (decremented from `128` by 1 router hop), proving `Subnet_Router` successfully routes between subnets.
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 16: DNS Lookup Program (URL to IP & IP to URL)
+
+### 1. Question Statement
+Write a C++ network programming application using Winsock2 DNS resolver APIs (`getaddrinfo` and `getnameinfo`) to perform:
+* **(a) Forward DNS Lookup:** Resolve a **Domain Name / URL** (e.g., `google.com`) to its **IPv4 / IPv6 addresses**
+* **(b) Reverse DNS Lookup:** Resolve an **IP Address** (e.g., `8.8.8.8`) back to its **Canonical Hostname / URL**
+* Verify the live **UDP Port `53` DNS Query and Response** packets in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp16_DNS_Lookup`
+* **File:** [`dns_lookup.cpp`](CN_Exp16_DNS_Lookup/dns_lookup.cpp) *(Single standalone Winsock2 DNS resolver application)*
+* **Screenshot:** `screenshots/exp16_dns_lookup.png`
+
+![Practical 16 DNS Lookup Output](screenshots/exp16_dns_lookup.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile `dns_lookup.cpp` with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp16_DNS_Lookup"
+g++ dns_lookup.cpp -o dns_lookup.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click your active internet interface (**`Wi-Fi`**).
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   dns
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after entering `3` (Exit) in the program, and inspect the **`Standard query A google.com`** and **`Standard query response`** packets on **UDP Port `53`**.
+
+---
+
+### 5. Terminal Commands to Start & Run
+* **Single Terminal** *(No split terminal needed—run in VS Code Terminal after starting Wireshark)*:
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp16_DNS_Lookup"
+  .\dns_lookup.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input:
+```text
+--- DNS LOOKUP TOOL ---
+1. URL / Domain to IP (Forward DNS)
+2. IP to URL / Hostname (Reverse DNS)
+3. Exit
+Choice: 1
+Enter Domain Name (e.g. google.com): google.com
+
+Choice: 2
+Enter IP Address (e.g. 8.8.8.8): 8.8.8.8
+
+Choice: 3
+```
+
+#### Output:
+```text
+Resolved IP Addresses for 'google.com':
+  -> IPv4: 142.250.146.100
+  -> IPv6: 2404:6800:4009:82d::200e
+
+Resolved Hostname for '8.8.8.8':
+  -> Hostname: dns.google
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To programmatically translate human-readable domain names into machine-routable IP addresses (**Forward DNS**) and map IP addresses back to hostnames (**Reverse DNS**).
+* **Theory:** **DNS (Domain Name System)** is the Application Layer "phonebook of the Internet" operating primarily over **UDP Port `53`**. **Forward Lookup** queries **`A`** (IPv4) and **`AAAA`** (IPv6) records, while **Reverse Lookup** queries **`PTR` (Pointer)** records inside the special `in-addr.arpa` domain.
+* **Working:**
+  1. **Forward Lookup (`getaddrinfo`):** Takes a domain string (`"google.com"`), sends a DNS query via the OS resolver, and iterates through the linked list of `addrinfo` structures using `inet_ntop()` to print all IPv4 and IPv6 addresses.
+  2. **Reverse Lookup (`getnameinfo`):** Packs `"8.8.8.8"` into a `sockaddr_in` structure and calls `getnameinfo()` to retrieve its canonical domain name (`dns.google`).
+* **Output Explanation:** The console prints both the IPv4/IPv6 addresses of `google.com` and the reverse hostname `dns.google` for `8.8.8.8`, while Wireshark captures the live `Standard query` and `Standard query response` frames on UDP Port `53`.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 17: Network Packet Analyzer (Ethernet, IP, TCP, UDP Sniffer)
+
+### 1. Question Statement
+Write a C++ **Network Packet Analyzer (Sniffer)** program using Winsock2 raw sockets (`SOCK_RAW` with `SIO_RCVALL` promiscuous mode) to capture live network packets and decode their **IPv4**, **TCP**, **UDP**, and **ICMP** headers in real time, and verify the traffic in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp17_Packet_Analyzer`
+* **File:** [`packet_sniffer.cpp`](CN_Exp17_Packet_Analyzer/packet_sniffer.cpp) *(Winsock2 Raw Socket Packet Sniffer & Header Parser)*
+* **Screenshot:** `screenshots/exp17_packet_analyzer.png`
+
+![Practical 17 Network Packet Analyzer Output](screenshots/exp17_packet_analyzer.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile `packet_sniffer.cpp` with `-lws2_32`:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp17_Packet_Analyzer"
+g++ packet_sniffer.cpp -o packet_sniffer.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click your active internet interface (**`Wi-Fi`**).
+2. Optional Display Filter: **`ip`** (to view live IPv4 packets side-by-side with your C++ sniffer).
+3. Click the **Red Square Stop button (`Ctrl + E`)** once your C++ packet analyzer finishes capturing its sample packets.
+
+---
+
+### 5. Terminal Commands to Start & Run
+* **Important:** Windows Raw Sockets (`SOCK_RAW`) require **Administrator privileges**.
+* Open **PowerShell / VS Code as Administrator** (`Ctrl + ~`) and run:
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp17_Packet_Analyzer"
+  .\packet_sniffer.exe
+  ```
+*(If prompted for your local interface IP, enter your active Wi-Fi IPv4 address from `ipconfig`, e.g., `192.168.1.x`.)*
+
+---
+
+### 6. Sample Input & Output
+
+#### Input:
+```text
+Enter local interface IPv4 to sniff on (from ipconfig): 192.168.1.5
+Enter number of packets to capture: 5
+```
+
+#### Output:
+```text
+Sniffing live packets on 192.168.1.5...
+
+[Packet #1]
+  IPv4 Header -> Src IP: 192.168.1.5 | Dst IP: 142.250.146.100 | TTL: 128 | Header Len: 20B
+  Protocol    -> TCP (6) | Src Port: 54812 -> Dst Port: 443 | Seq: 1049281 | Flags: ACK PSH
+
+[Packet #2]
+  IPv4 Header -> Src IP: 192.168.1.5 | Dst IP: 8.8.8.8 | TTL: 128 | Header Len: 20B
+  Protocol    -> UDP (17) | Src Port: 61024 -> Dst Port: 53 | Length: 44 bytes
+
+[Packet #3]
+  IPv4 Header -> Src IP: 142.250.146.100 | Dst IP: 192.168.1.5 | TTL: 116 | Header Len: 20B
+  Protocol    -> TCP (6) | Src Port: 443 -> Dst Port: 54812 | Seq: 8821940 | Flags: ACK
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To build a low-level **Packet Sniffer** in C++ that intercepts live network traffic and parses raw binary protocol headers (**IPv4**, **TCP**, **UDP**, **ICMP**) just like Wireshark.
+* **Theory:** Standard sockets only receive application payloads meant for a specific port, whereas a **Raw Socket (`SOCK_RAW`)** combined with **`WSAIoctl(..., SIO_RCVALL, ...)`** puts the network adapter into **promiscuous mode**, delivering complete IP packets (including Layer-3 and Layer-4 headers) directly to the program.
+* **Working:**
+  1. Binds a raw socket (`IPPROTO_IP`) to the host's local Wi-Fi IPv4 address and enables `RCVALL_ON`.
+  2. Casts the first 20 bytes of each `recv()` buffer onto an `IPHeader` struct to extract Source IP, Destination IP, TTL, `IHL` (`ihl * 4` bytes), and the `Protocol` field (`1` = ICMP, `6` = TCP, `17` = UDP).
+  3. Offsets past the IPv4 header (`buffer + ipHeaderLen`) and casts the next bytes onto a `TCPHeader` or `UDPHeader` struct using `ntohs()` / `ntohl()` (network-to-host byte order) to decode port numbers and flags.
+* **Output Explanation:** The console prints live dissected IP addresses, protocols (`TCP (6)` vs `UDP (17)`), and port numbers (`443` HTTPS, `53` DNS) matching the packets seen simultaneously in Wireshark.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 18: TCP Peer-to-Peer & Multithreaded Chat Application
+
+### 1. Question Statement
+Write a **TCP Multithreaded Peer-to-Peer Chat** program (`SOCK_STREAM`) in C++ using Winsock2 and `std::thread` so both the **Server** and **Client** can simultaneously send and receive full-duplex real-time messages without blocking each other, and verify the session in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp18_TCP_Chat`
+* **Files:**
+  * [`server.cpp`](CN_Exp18_TCP_Chat/server.cpp) *(TCP Chat Server with dedicated background `recv` thread + main `send` loop)*
+  * [`client.cpp`](CN_Exp18_TCP_Chat/client.cpp) *(TCP Chat Client with dedicated background `recv` thread + main `send` loop)*
+* **Screenshot:** `screenshots/exp18_tcp_chat.png`
+
+![Practical 18 TCP Multithreaded Chat Output](screenshots/exp18_tcp_chat.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp18_TCP_Chat"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   tcp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after both peers type **`exit`**, and inspect the bidirectional **`[PSH, ACK]`** packets carrying chat messages in both directions over a single TCP connection.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Chat Server — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp18_TCP_Chat"
+  .\server.exe
+  ```
+* **Right Terminal (Chat Client — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp18_TCP_Chat"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Left Terminal (`server.exe`):
+```text
+TCP Chat Server listening on Port 8080...
+Client connected! Type 'exit' to quit.
+[Peer]: Hello Server, testing TCP full-duplex chat!
+You: Hi Client! Connection is live and bidirectional.
+[Peer]: exit
+Chat ended.
+```
+
+#### Right Terminal (`client.exe`):
+```text
+Connected to TCP Chat Server! Type 'exit' to quit.
+You: Hello Server, testing TCP full-duplex chat!
+[Peer]: Hi Client! Connection is live and bidirectional.
+You: exit
+Chat ended.
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To build a **real-time, full-duplex TCP Chat** application where either peer can type and receive messages at any moment without waiting turns.
+* **Theory:** In a single-threaded socket program, `recv()` and `std::getline()` are **blocking calls**—if the program waits for keyboard input, it cannot print incoming messages (half-duplex turn-taking). Spawning a separate **receiver thread (`std::thread`)** decouples reading from writing, achieving true **full-duplex communication** over TCP's bidirectional byte stream.
+* **Working:**
+  1. Once `accept()` (on Server) and `connect()` (on Client) complete the TCP 3-way handshake, both programs launch a background `std::thread` running a continuous `recv()` loop that immediately prints incoming `[Peer]` messages.
+  2. Meanwhile, the main thread runs a `getline(cin, msg)` + `send()` loop so the user can send messages anytime, closing the socket cleanly when `"exit"` is entered.
+* **Output Explanation:** Both split terminals display messages arriving instantaneously in either order, and Wireshark confirms all bidirectional `[PSH, ACK]` chat payloads travel reliably over the same TCP port `8080` session.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 19: UDP Peer-to-Peer & Multithreaded Chat Application
+
+### 1. Question Statement
+Write a **UDP Multithreaded Peer-to-Peer Chat** program (`SOCK_DGRAM`) in C++ using Winsock2 and `std::thread` so both peers can exchange real-time messages simultaneously without establishing a connection, and inspect the connectionless UDP datagrams in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp19_UDP_Chat`
+* **Files:**
+  * [`server.cpp`](CN_Exp19_UDP_Chat/server.cpp) *(UDP Chat Listener binding Port `8080`, capturing peer `sockaddr_in` on first datagram, and running a background `recvfrom` thread)*
+  * [`client.cpp`](CN_Exp19_UDP_Chat/client.cpp) *(UDP Chat Peer sending datagrams to `127.0.0.1:8080` and running a background `recvfrom` thread)*
+* **Screenshot:** `screenshots/exp19_udp_chat.png`
+
+![Practical 19 UDP Multithreaded Chat Output](screenshots/exp19_udp_chat.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp19_UDP_Chat"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after both peers type **`exit`**, and verify that UDP transmits raw chat datagrams immediately with **zero `SYN`, `ACK`, or `FIN` packets**.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (UDP Listener — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp19_UDP_Chat"
+  .\server.exe
+  ```
+* **Right Terminal (UDP Initiator — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp19_UDP_Chat"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Left Terminal (`server.exe`):
+```text
+UDP Chat Peer listening on Port 8080...
+Waiting for first message to learn peer address...
+[Peer]: Hi via connectionless UDP!
+You: Hello UDP Client! Receiving you loud and clear.
+[Peer]: exit
+UDP Chat ended.
+```
+
+#### Right Terminal (`client.exe`):
+```text
+UDP Chat Ready (Target: 127.0.0.1:8080). Type 'exit' to quit.
+You: Hi via connectionless UDP!
+[Peer]: Hello UDP Client! Receiving you loud and clear.
+You: exit
+UDP Chat ended.
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To build a low-latency, **full-duplex UDP Peer-to-Peer Chat** using connectionless datagrams and multithreading, contrasting its behavior with TCP chat (Practical 18).
+* **Theory:** **UDP (`SOCK_DGRAM`)** is **connectionless**—there is no `listen()`, `accept()`, `connect()`, or 3-way handshake. Because UDP sockets are not bound to a remote peer, the listener learns the sender's IP and ephemeral port dynamically from the `sockaddr_in` parameter populated by `recvfrom()`, and uses `sendto()` for every reply.
+* **Working:**
+  1. **Dynamic Peer Discovery (`server.cpp`):** The listener binds Port `8080` and waits for the client's first datagram (`recvfrom`), saving the client's `sockaddr_in` structure (`hasClient = true`) so it knows where to address outgoing `sendto()` packets.
+  2. **Multithreaded Full-Duplex (`std::thread`):** Both peers run a background `recvfrom()` thread to display incoming messages immediately while the main thread reads keyboard input (`getline`) and transmits via `sendto()`.
+* **Output Explanation:** Messages appear instantaneously in both terminals, and Wireshark confirms pure connectionless UDP datagrams (`Len = message length`) with zero connection setup or teardown overhead—ideal for real-time messaging, gaming, and VoIP.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
