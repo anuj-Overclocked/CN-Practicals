@@ -1458,10 +1458,198 @@ Choice: 3
   1. **Client (`client.cpp`):** Displays a loop menu (`1. Arithmetic`, `2. Trigonometry`, `3. Exit`), formats the user's input (e.g., `"+ 15 25"` or `"sin 30"`), sends it via `send()`, and prints the server's reply.
   2. **Server (`server.cpp`):** Uses `std::stringstream` to extract the operator/function and operands. For trigonometry, it converts degrees to radians (`deg * PI / 180.0`) before calling `<cmath>`'s `sin()`, `cos()`, or `tan()`, handles division-by-zero checks, and returns the formatted answer via `send()`.
 * **Output Explanation:** Both arithmetic (`15 + 25 = 40`) and trigonometric (`sin(30°) = 0.5`) evaluations execute accurately on the server over one TCP session, with every request and response visible in Wireshark's `[PSH, ACK]` frames.
---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## 🔹 Practical 12: TCP Audio & Video Binary File Transfer
+
+### 1. Question Statement
+Write a TCP client-server socket program (`SOCK_STREAM`) to transfer **(a) an Audio file (`.mp3`)** and **(b) a Video file (`.mp4`)** in binary chunked mode, and inspect the segmented TCP data transfer in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp12_TCP_AudioVideo`
+* **Files:**
+  * [`server.cpp`](CN_Exp12_TCP_AudioVideo/server.cpp) *(TCP Binary File Receiver writing incoming chunks to disk)*
+  * [`client.cpp`](CN_Exp12_TCP_AudioVideo/client.cpp) *(TCP Binary File Sender streaming files in 4096-byte chunks)*
+  * [`sample_audio.mp3`](CN_Exp12_TCP_AudioVideo/sample_audio.mp3) & [`sample_video.mp4`](CN_Exp12_TCP_AudioVideo/sample_video.mp4) *(Sample multimedia files already present)*
+* **Screenshots:**
+  * `screenshots/exp12_tcp_audiovideo-1st-ss.png`
+  * `screenshots/exp12_tcp_audiovideo-2nd-ss.png`
+  * `screenshots/exp12_tcp_audiovideo-3rd-ss.png`
+
+![Practical 12 TCP Audio Transfer Output](screenshots/exp12_tcp_audiovideo-1st-ss.png)
+![Practical 12 TCP Video Transfer Output](screenshots/exp12_tcp_audiovideo-2nd-ss.png)
+![Practical 12 TCP Multimedia Wireshark Trace](screenshots/exp12_tcp_audiovideo-3rd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp12_TCP_AudioVideo"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   tcp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after transferring both files, and inspect the consecutive **`4096-byte` `[PSH, ACK]`** TCP segments followed by `[ACK]` frames.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+#### Run 1 — Audio File Transfer (`sample_audio.mp3` → `received_audio.mp3`)
+* **Left Terminal (Server — Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp12_TCP_AudioVideo"
+  .\server.exe
+  ```
+* **Right Terminal (Client — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp12_TCP_AudioVideo"
+  .\client.exe
+  ```
+
+#### Run 2 — Video File Transfer (`sample_video.mp4` → `received_video.mp4`)
+* **Left Terminal (Server — Start First):** `.\server.exe`
+* **Right Terminal (Client — Start Second):** `.\client.exe`
+
+---
+
+### 6. Sample Input & Output
+
+#### Run 1 Input & Output (Audio `.mp3`):
+* **Server Input:** Enter output filename: `received_audio.mp3`
+* **Client Input:** Enter filename to send: `sample_audio.mp3`
+* **Output:**
+  ```text
+  [Client] Streaming 'sample_audio.mp3' in 4096-byte binary chunks...
+  [Client] Sent 8192 bytes successfully!
+  [Server] Saved 'received_audio.mp3' (8192 bytes) — 100% intact!
+  ```
+
+#### Run 2 Input & Output (Video `.mp4`):
+* **Server Input:** Enter output filename: `received_video.mp4`
+* **Client Input:** Enter filename to send: `sample_video.mp4`
+* **Output:**
+  ```text
+  [Client] Streaming 'sample_video.mp4' in 4096-byte binary chunks...
+  [Client] Sent 16384 bytes successfully!
+  [Server] Saved 'received_video.mp4' (16384 bytes) — 100% intact!
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To reliably transmit large binary multimedia files (**`.mp3` audio** and **`.mp4` video**) over TCP without byte corruption or truncation.
+* **Theory:** Unlike plain ASCII text, audio and video files contain raw binary bytes (including null bytes `0x00` and `0x1A`). Opening streams with **`std::ios::binary`** prevents the OS from altering newline characters, while **TCP's byte-stream service** automatically segments large buffers (`4096 bytes`) and guarantees ordered, lossless reassembly at the receiver.
+* **Working:**
+  1. **Sender (`client.cpp`):** Opens the `.mp3`/`.mp4` file with `ifstream(..., ios::binary)`, reads `4096-byte` blocks in a `while` loop (`inFile.read()`), transmits `inFile.gcount()` bytes via `send()`, and calls `closesocket()` at EOF.
+  2. **Receiver (`server.cpp`):** Opens the destination file with `ofstream(..., ios::binary)` and loops on `recv()` writing every incoming chunk until `recv()` returns `0` (clean TCP connection close).
+* **Output Explanation:** Both `received_audio.mp3` (`8192 bytes`) and `received_video.mp4` (`16384 bytes`) match the original source sizes byte-for-byte, and Wireshark confirms the stream was split cleanly into `4096-byte` TCP segments.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## 🔹 Practical 13: UDP File Transfer (Script, Text, Audio & Video)
+
+### 1. Question Statement
+Write a UDP client-server socket program (`SOCK_DGRAM`) to transfer **four different file formats**—**(a) Script (`.py`)**, **(b) Text (`.txt`)**, **(c) Audio (`.mp3`)**, and **(d) Video (`.mp4`)**—over connectionless UDP datagrams, and verify the packets in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp13_UDP_Files`
+* **Files:**
+  * [`server.cpp`](CN_Exp13_UDP_Files/server.cpp) *(UDP Binary File Receiver listening on Port `8080` and stopping on `"EOF"` marker)*
+  * [`client.cpp`](CN_Exp13_UDP_Files/client.cpp) *(UDP Binary File Sender transmitting 1024-byte datagrams + `"EOF"` packet)*
+  * [`script.py`](CN_Exp13_UDP_Files/script.py), [`notes.txt`](CN_Exp13_UDP_Files/notes.txt), [`audio.mp3`](CN_Exp13_UDP_Files/audio.mp3), [`video.mp4`](CN_Exp13_UDP_Files/video.mp4) *(Sample files already present)*
+* **Screenshots:**
+  * `screenshots/exp13_udp_files-1st-ss.png`
+  * `screenshots/exp13_udp_files-2nd-ss.png`
+  * `screenshots/exp13_udp_files-3rd-ss.png`
+
+![Practical 13 UDP Script & Text Transfer](screenshots/exp13_udp_files-1st-ss.png)
+![Practical 13 UDP Audio & Video Transfer](screenshots/exp13_udp_files-2nd-ss.png)
+![Practical 13 UDP Wireshark Datagrams](screenshots/exp13_udp_files-3rd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp13_UDP_Files"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   udp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after transferring all 4 files, and verify that UDP transmits raw `1024-byte` data datagrams followed by a `3-byte` `"EOF"` packet with **zero `SYN` or `ACK` overhead**.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Receiver — Start First for each file):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp13_UDP_Files"
+  .\server.exe
+  ```
+* **Right Terminal (Sender — Start Second for each file):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp13_UDP_Files"
+  .\client.exe
+  ```
+*(Repeat the run 4 times for `script.py`, `notes.txt`, `audio.mp3`, and `video.mp4`.)*
+
+---
+
+### 6. Sample Input & Output
+
+#### Inputs & Outputs Across All 4 File Types:
+1. **Script File (`.py`):**
+   * Server Input: `recv_script.py` | Client Input: `script.py`
+   * Output: `[Server] Saved 'recv_script.py' (42 bytes) via UDP!`
+2. **Text File (`.txt`):**
+   * Server Input: `recv_notes.txt` | Client Input: `notes.txt`
+   * Output: `[Server] Saved 'recv_notes.txt' (46 bytes) via UDP!`
+3. **Audio File (`.mp3`):**
+   * Server Input: `recv_audio.mp3` | Client Input: `audio.mp3`
+   * Output: `[Server] Saved 'recv_audio.mp3' (4096 bytes) via UDP!`
+4. **Video File (`.mp4`):**
+   * Server Input: `recv_video.mp4` | Client Input: `video.mp4`
+   * Output: `[Server] Saved 'recv_video.mp4' (8192 bytes) via UDP!`
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To demonstrate **connectionless binary file transfer** across four distinct file types (`.py`, `.txt`, `.mp3`, `.mp4`) using **UDP datagrams (`SOCK_DGRAM`)**.
+* **Theory:** Unlike TCP, **UDP** is **connectionless and message-oriented** (8-byte header vs TCP's 20-byte header) with no `listen()`, `accept()`, or automatic EOF signal when a sender finishes. Therefore, UDP file transfer applications must send an explicit **End-Of-File (`"EOF"`) control datagram** so the receiver knows when to close the output file.
+* **Working:**
+  1. **Sender (`client.cpp`):** Opens each file in `ios::binary` mode, reads `1024-byte` chunks, transmits each chunk via `sendto()` with a tiny `Sleep(5)` pacing delay to prevent socket buffer overflow, and finally sends `"EOF"`.
+  2. **Receiver (`server.cpp`):** Loops on `recvfrom()`, checks if the received packet equals `"EOF"` (breaking the loop and closing the file if true), and otherwise writes raw binary bytes straight to disk.
+* **Output Explanation:** All 4 files (`script.py`, `notes.txt`, `audio.mp3`, `video.mp4`) are saved intact on the server, and Wireshark confirms direct one-way UDP datagrams ending with the 3-byte `"EOF"` packet.
 
 
 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 
