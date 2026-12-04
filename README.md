@@ -853,7 +853,7 @@ Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
 ## 🔹 Practical 8: Dynamic Routing Deployment via Single-Area OSPFv2
 
 ### 1. Question Statement
-Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle topology** in Cisco Packet Tracer, inspect neighbor adjacencies and OSPF routing tables, and verify shortest-path end-to-end connectivity.
+Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle topology** in Cisco Packet Tracer, inspect neighbor adjacencies and OSPF routing tables, and verify shortest-path end-to-end connectivity across all subnets.
 
 ---
 
@@ -870,32 +870,78 @@ Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle to
 ---
 
 ### 3. Compilation Commands
-* **Not Applicable** *(Configured and simulated inside **Cisco Packet Tracer**).*
+* **Not Applicable** *(Built, configured, and simulated visually and via Cisco IOS CLI inside **Cisco Packet Tracer**).*
 
 ---
 
 ### 4. Wireshark Settings
-* **Not Applicable** *(OSPF Hello packets, Link-State Advertisements, and ICMP `ping`/`tracert` paths are verified directly in Cisco Packet Tracer CLI).*
+* **Not Applicable** *(OSPF neighbor states, OSPF routing tables, and ICMP `ping`/`tracert` paths are verified directly inside Cisco Packet Tracer).*
 
 ---
 
-### 5. Cisco Packet Tracer Setup & CLI Commands to Run
+### 5. Step-by-Step Cisco Packet Tracer Topology, Wiring & Configuration
 
-#### Step A: 3-Router Triangle Topology & IP Plan
-* **Routers (`2911`):**
-  * `R0 — R1` (`Gig0/0` ↔ `Gig0/0`): `10.0.1.0/30` (`R0 = 10.0.1.1`, `R1 = 10.0.1.2`)
-  * `R1 — R2` (`Gig0/1` ↔ `Gig0/1`): `10.0.2.0/30` (`R1 = 10.0.2.1`, `R2 = 10.0.2.2`)
-  * `R2 — R0` (`Gig0/0` ↔ `Gig0/1`): `10.0.3.0/30` (`R2 = 10.0.3.1`, `R0 = 10.0.3.2`)
-* **LANs (`Switch 2960` + `PC`):**
-  * **LAN 0 (`R0 Gig0/2`):** `192.168.1.1/24` | `PC0`: `192.168.1.2`
-  * **LAN 1 (`R1 Gig0/2`):** `192.168.2.1/24` | `PC1`: `192.168.2.2`
-  * **LAN 2 (`R2 Gig0/2`):** `192.168.3.1/24` | `PC2`: `192.168.3.2`
+#### Step 1: Components Needed & How to Access Them (Bottom-Left Toolbar)
+1. **3 Routers (`2911`):**
+   * Click **Network Devices** (top-left icon) → **Routers** (1st sub-icon) → drag **`2911`** onto the canvas 3 times in a triangle: **`Router0`** (Top Center), **`Router1`** (Bottom Left), **`Router2`** (Bottom Right).
+2. **3 Switches (`2960`):**
+   * Click **Network Devices** → **Switches** (2nd sub-icon) → drag **`2960`** next to each router: **`Switch0`** (near `Router0`), **`Switch1`** (below `Router1`), **`Switch2`** (below `Router2`).
+3. **3 End Devices (`PC`):**
+   * Click **End Devices** (2nd icon in top row) → **End Devices** (1st sub-icon) → drag **`PC`** next to each switch: **`PC0`** (near `Switch0`), **`PC1`** (near `Switch1`), **`PC2`** (near `Switch2`).
 
-#### Step B: OSPF Configuration (`R0`, `R1`, `R2` CLI)
-* **On `R0` (`Router0`):**
+---
+
+#### Step 2: Cable Types Used & Exact Port-to-Port Wiring
+Click **Connections** (Orange Lightning Bolt ⚡, 4th icon in top row):
+
+* **Cable Type 1 — Copper Cross-Over (`---` Dashed Black Line):** Used to connect **like-to-like devices** (Router-to-Router triangle).
+* **Cable Type 2 — Copper Straight-Through (`—` Solid Black Line):** Used to connect **unlike devices** (Router-to-Switch and Switch-to-PC).
+
+| Connection Group | From Device & Port | Cable Used | To Device & Port |
+| :--- | :--- | :--- | :--- |
+| **Router Triangle (Link 1)** | `Router0` (`GigabitEthernet0/0`) | **Copper Cross-Over (`---`)** | `Router1` (`GigabitEthernet0/0`) |
+| **Router Triangle (Link 2)** | `Router1` (`GigabitEthernet0/1`) | **Copper Cross-Over (`---`)** | `Router2` (`GigabitEthernet0/1`) |
+| **Router Triangle (Link 3)** | `Router2` (`GigabitEthernet0/0`) | **Copper Cross-Over (`---`)** | `Router0` (`GigabitEthernet0/1`) |
+| **LAN 0 (Router → Switch)** | `Router0` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch0` (`FastEthernet0/1`) |
+| **LAN 0 (Switch → PC)** | `Switch0` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC0` (`FastEthernet0`) |
+| **LAN 1 (Router → Switch)** | `Router1` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch1` (`FastEthernet0/1`) |
+| **LAN 1 (Switch → PC)** | `Switch1` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC1` (`FastEthernet0`) |
+| **LAN 2 (Router → Switch)** | `Router2` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch2` (`FastEthernet0/1`) |
+| **LAN 2 (Switch → PC)** | `Switch2` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC2` (`FastEthernet0`) |
+
+---
+
+#### Step 3: Configure IP Addresses on All 3 PCs
+Click each PC → **Desktop** tab → **IP Configuration** → enter the details below and close (`X`):
+
+| PC Name | Network | IPv4 Address | Subnet Mask | Default Gateway |
+| :--- | :--- | :--- | :--- | :--- |
+| **`PC0`** | LAN 0 (`192.168.1.0/24`) | `192.168.1.2` | `255.255.255.0` | `192.168.1.1` |
+| **`PC1`** | LAN 1 (`192.168.2.0/24`) | `192.168.2.2` | `255.255.255.0` | `192.168.2.1` |
+| **`PC2`** | LAN 2 (`192.168.3.0/24`) | `192.168.3.2` | `255.255.255.0` | `192.168.3.1` |
+
+---
+
+#### Step 4: Configure Interfaces & Single-Area OSPFv2 on All 3 Routers
+Click each Router → **CLI** tab → type **`no`** (if asked for initial dialog) → press **Enter** until `Router>` appears → click **Paste**:
+
+* **1. Paste into `Router0` (`R0` — Top Center):**
   ```text
   enable
   configure terminal
+  hostname R0
+  interface gigabitEthernet 0/0
+  ip address 10.0.1.1 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/1
+  ip address 10.0.3.2 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/2
+  ip address 192.168.1.1 255.255.255.0
+  no shutdown
+  exit
   router ospf 1
   network 10.0.1.0 0.0.0.3 area 0
   network 10.0.3.0 0.0.0.3 area 0
@@ -903,10 +949,24 @@ Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle to
   end
   write memory
   ```
-* **On `R1` (`Router1`):**
+
+* **2. Paste into `Router1` (`R1` — Bottom Left):**
   ```text
   enable
   configure terminal
+  hostname R1
+  interface gigabitEthernet 0/0
+  ip address 10.0.1.2 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/1
+  ip address 10.0.2.1 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/2
+  ip address 192.168.2.1 255.255.255.0
+  no shutdown
+  exit
   router ospf 1
   network 10.0.1.0 0.0.0.3 area 0
   network 10.0.2.0 0.0.0.3 area 0
@@ -914,10 +974,24 @@ Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle to
   end
   write memory
   ```
-* **On `R2` (`Router2`):**
+
+* **3. Paste into `Router2` (`R2` — Bottom Right):**
   ```text
   enable
   configure terminal
+  hostname R2
+  interface gigabitEthernet 0/0
+  ip address 10.0.3.1 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/1
+  ip address 10.0.2.2 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/2
+  ip address 192.168.3.1 255.255.255.0
+  no shutdown
+  exit
   router ospf 1
   network 10.0.2.0 0.0.0.3 area 0
   network 10.0.3.0 0.0.0.3 area 0
@@ -925,6 +999,13 @@ Configure **Single-Area OSPFv2** dynamic routing across a **3-Router Triangle to
   end
   write memory
   ```
+
+---
+
+#### Step 5: How to Perform & Verify Output
+1. Click **Fast Forward Time (`>>`)** at the bottom-left twice until all link triangles turn **green**.
+2. **Check Learned OSPF Routes:** Open `Router0` → **CLI** → run **`show ip route ospf`**.
+3. **Test End-to-End Connectivity & Path:** Open `PC0` → **Desktop** → **Command Prompt** → run **`ping 192.168.2.2`**, **`ping 192.168.3.2`**, and **`tracert 192.168.3.2`**.
 
 ---
 
@@ -954,10 +1035,11 @@ C:\>tracert 192.168.3.2
 
 ### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
 
-* **Objective:** To deploy **Single-Area OSPFv2** across a redundant 3-router triangle so routers automatically exchange Link-State Advertisements (LSAs) and compute the lowest-cost shortest path.
-* **Theory:** **OSPF (Open Shortest Path First)** is a **Link-State** routing protocol (Administrative Distance = **`110`**) that uses **Dijkstra's Shortest Path First (SPF)** algorithm and **Cost (Bandwidth)** as its metric. All routers in **`Area 0`** maintain an identical Link-State Database (LSDB) and react instantly to link changes.
-* **Working:** Enabled `router ospf 1` on all 3 routers and advertised directly connected subnets using **wildcard masks** (`0.0.0.3` for `/30` links, `0.0.0.255` for `/24` LANs) inside `area 0`.
-* **Output Explanation:** `show ip route ospf` shows remote networks learned dynamically with code **`O`** (`[110/2]`), and `tracert 192.168.3.2` proves OSPF selected the direct 1-router path (`R0 -> R2`) instead of the longer 2-router path (`R0 -> R1 -> R2`).
+* **Objective:** To build a redundant 3-router network in Cisco Packet Tracer and deploy **Single-Area OSPFv2** so routers dynamically discover remote networks and select the lowest-cost shortest path.
+* **Theory:** **OSPF (Open Shortest Path First)** is a **Link-State** dynamic routing protocol (Administrative Distance = **`110`**) that runs **Dijkstra's Shortest Path First (SPF)** algorithm and uses **Cost (Bandwidth)** as its metric. Every router in **`Area 0`** builds an identical topology map (LSDB) and converges rapidly when links change.
+* **Working:** We wired 3 routers in a triangle using Cross-Over cables (`/30` point-to-point links), connected a Switch and PC to each router using Straight-Through cables (`/24` LANs), and enabled `router ospf 1` with wildcard masks (`0.0.0.3` and `0.0.0.255`) in `area 0`.
+* **Output Explanation:** `show ip route ospf` displays remote networks marked **`O`** (`[110/2]`), and `tracert 192.168.3.2` proves OSPF chose the direct 1-router path (`R0 -> R2`) instead of the longer 2-router path (`R0 -> R1 -> R2`).
+
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
