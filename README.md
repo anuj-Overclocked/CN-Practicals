@@ -1039,8 +1039,427 @@ C:\>tracert 192.168.3.2
 * **Theory:** **OSPF (Open Shortest Path First)** is a **Link-State** dynamic routing protocol (Administrative Distance = **`110`**) that runs **Dijkstra's Shortest Path First (SPF)** algorithm and uses **Cost (Bandwidth)** as its metric. Every router in **`Area 0`** builds an identical topology map (LSDB) and converges rapidly when links change.
 * **Working:** We wired 3 routers in a triangle using Cross-Over cables (`/30` point-to-point links), connected a Switch and PC to each router using Straight-Through cables (`/24` LANs), and enabled `router ospf 1` with wildcard masks (`0.0.0.3` and `0.0.0.255`) in `area 0`.
 * **Output Explanation:** `show ip route ospf` displays remote networks marked **`O`** (`[110/2]`), and `tracert 192.168.3.2` proves OSPF chose the direct 1-router path (`R0 -> R2`) instead of the longer 2-router path (`R0 -> R1 -> R2`).
+## 🔹 Practical 9: Dynamic Routing Deployment via RIP
 
+### 1. Question Statement
+Configure **Routing Information Protocol (RIPv2)** across a **3-Router Triangle topology** in Cisco Packet Tracer, inspect RIP routing tables, and verify dynamic route updates and connectivity across all subnets.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\Cisco packet tracer assignments`
+* **File:** [`exp9_rip.pkt`](Cisco%20packet%20tracer%20assignments/exp9_rip.pkt) *(Cisco Packet Tracer topology file)*
+* **Screenshots:**
+  * `screenshots/exp9_rip-1st-ss.png`
+  * `screenshots/exp9_rip-2nd-ss.png`
+
+![Practical 9 RIP Routing Table Output](screenshots/exp9_rip-1st-ss.png)
+![Practical 9 RIP Ping Output](screenshots/exp9_rip-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+* **Not Applicable** *(Built, configured, and simulated visually and via Cisco IOS CLI inside **Cisco Packet Tracer**).*
+
+---
+
+### 4. Wireshark Settings
+* **Not Applicable** *(RIPv2 multicast route broadcasts on `224.0.0.9`, RIP routing tables, and ICMP `ping` packets are verified directly inside Cisco Packet Tracer).*
+
+---
+
+### 5. Step-by-Step Cisco Packet Tracer Topology, Wiring & Configuration
+
+#### Step 1: Components Needed & How to Access Them (Bottom-Left Toolbar)
+*(Tip: You can either build this from scratch or open `exp8_ospf.pkt`, click **File → Save As** `exp9_rip.pkt`, and swap OSPF for RIPv2!)*
+1. **3 Routers (`2911`):**
+   * Click **Network Devices** (top-left icon) → **Routers** (1st sub-icon) → drag **`2911`** onto the canvas 3 times in a triangle: **`Router0`** (Top Center), **`Router1`** (Bottom Left), **`Router2`** (Bottom Right).
+2. **3 Switches (`2960`):**
+   * Click **Network Devices** → **Switches** (2nd sub-icon) → drag **`2960`** next to each router: **`Switch0`** (near `Router0`), **`Switch1`** (below `Router1`), **`Switch2`** (below `Router2`).
+3. **3 End Devices (`PC`):**
+   * Click **End Devices** (2nd icon in top row) → **End Devices** (1st sub-icon) → drag **`PC`** next to each switch: **`PC0`** (near `Switch0`), **`PC1`** (near `Switch1`), **`PC2`** (near `Switch2`).
+
+---
+
+#### Step 2: Cable Types Used & Exact Port-to-Port Wiring
+Click **Connections** (Orange Lightning Bolt ⚡, 4th icon in top row):
+
+* **Cable Type 1 — Copper Cross-Over (`---` Dashed Black Line):** Used to connect **like-to-like devices** (Router-to-Router triangle).
+* **Cable Type 2 — Copper Straight-Through (`—` Solid Black Line):** Used to connect **unlike devices** (Router-to-Switch and Switch-to-PC).
+
+| Connection Group | From Device & Port | Cable Used | To Device & Port |
+| :--- | :--- | :--- | :--- |
+| **Router Triangle (Link 1)** | `Router0` (`GigabitEthernet0/0`) | **Copper Cross-Over (`---`)** | `Router1` (`GigabitEthernet0/0`) |
+| **Router Triangle (Link 2)** | `Router1` (`GigabitEthernet0/1`) | **Copper Cross-Over (`---`)** | `Router2` (`GigabitEthernet0/1`) |
+| **Router Triangle (Link 3)** | `Router2` (`GigabitEthernet0/0`) | **Copper Cross-Over (`---`)** | `Router0` (`GigabitEthernet0/1`) |
+| **LAN 0 (Router → Switch)** | `Router0` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch0` (`FastEthernet0/1`) |
+| **LAN 0 (Switch → PC)** | `Switch0` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC0` (`FastEthernet0`) |
+| **LAN 1 (Router → Switch)** | `Router1` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch1` (`FastEthernet0/1`) |
+| **LAN 1 (Switch → PC)** | `Switch1` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC1` (`FastEthernet0`) |
+| **LAN 2 (Router → Switch)** | `Router2` (`GigabitEthernet0/2`) | **Copper Straight-Through (`—`)** | `Switch2` (`FastEthernet0/1`) |
+| **LAN 2 (Switch → PC)** | `Switch2` (`FastEthernet0/2`) | **Copper Straight-Through (`—`)** | `PC2` (`FastEthernet0`) |
+
+---
+
+#### Step 3: Configure IP Addresses on All 3 PCs
+Click each PC → **Desktop** tab → **IP Configuration** → enter the details below and close (`X`):
+
+| PC Name | Network | IPv4 Address | Subnet Mask | Default Gateway |
+| :--- | :--- | :--- | :--- | :--- |
+| **`PC0`** | LAN 0 (`192.168.1.0/24`) | `192.168.1.2` | `255.255.255.0` | `192.168.1.1` |
+| **`PC1`** | LAN 1 (`192.168.2.0/24`) | `192.168.2.2` | `255.255.255.0` | `192.168.2.1` |
+| **`PC2`** | LAN 2 (`192.168.3.0/24`) | `192.168.3.2` | `255.255.255.0` | `192.168.3.1` |
+
+---
+
+#### Step 4: Configure Interfaces & RIPv2 on All 3 Routers
+Click each Router → **CLI** tab → type **`no`** (if asked for initial dialog) → press **Enter** until `Router>` appears → click **Paste**:
+
+* **1. Paste into `Router0` (`R0` — Top Center):**
+  ```text
+  enable
+  configure terminal
+  hostname R0
+  no router ospf 1
+  interface gigabitEthernet 0/0
+  ip address 10.0.1.1 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/1
+  ip address 10.0.3.2 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/2
+  ip address 192.168.1.1 255.255.255.0
+  no shutdown
+  exit
+  router rip
+  version 2
+  no auto-summary
+  network 10.0.0.0
+  network 192.168.1.0
+  end
+  write memory
+  ```
+
+* **2. Paste into `Router1` (`R1` — Bottom Left):**
+  ```text
+  enable
+  configure terminal
+  hostname R1
+  no router ospf 1
+  interface gigabitEthernet 0/0
+  ip address 10.0.1.2 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/1
+  ip address 10.0.2.1 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/2
+  ip address 192.168.2.1 255.255.255.0
+  no shutdown
+  exit
+  router rip
+  version 2
+  no auto-summary
+  network 10.0.0.0
+  network 192.168.2.0
+  end
+  write memory
+  ```
+
+* **3. Paste into `Router2` (`R2` — Bottom Right):**
+  ```text
+  enable
+  configure terminal
+  hostname R2
+  no router ospf 1
+  interface gigabitEthernet 0/0
+  ip address 10.0.3.1 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/1
+  ip address 10.0.2.2 255.255.255.252
+  no shutdown
+  exit
+  interface gigabitEthernet 0/2
+  ip address 192.168.3.1 255.255.255.0
+  no shutdown
+  exit
+  router rip
+  version 2
+  no auto-summary
+  network 10.0.0.0
+  network 192.168.3.0
+  end
+  write memory
+  ```
+
+---
+
+#### Step 5: How to Perform & Verify Output
+1. Click **Fast Forward Time (`>>`)** at the bottom-left twice so all link triangles turn **green** and RIP completes its 30-second route update cycle.
+2. **Check Learned RIP Routes:** Open `Router0` → **CLI** → run **`show ip route rip`**.
+3. **Test End-to-End Connectivity:** Open `PC0` → **Desktop** → **Command Prompt** → run **`ping 192.168.2.2`** and **`ping 192.168.3.2`**.
+
+---
+
+### 6. Sample Input & Output
+
+#### Input (`R0#` CLI & `PC0` Command Prompt):
+```text
+show ip route rip
+ping 192.168.2.2
+ping 192.168.3.2
+```
+
+#### Output:
+```text
+R0# show ip route rip
+R    10.0.2.0/30 [120/1] via 10.0.1.2, 00:00:14, GigabitEthernet0/0
+R    192.168.2.0/24 [120/1] via 10.0.1.2, 00:00:14, GigabitEthernet0/0
+R    192.168.3.0/24 [120/1] via 10.0.3.1, 00:00:19, GigabitEthernet0/1
+
+C:\>ping 192.168.3.2
+Reply from 192.168.3.2: bytes=32 time<1ms TTL=126
+Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)
+```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To configure **RIPv2** dynamic routing across a multi-router topology in Cisco Packet Tracer so routers automatically share routes and select paths using **hop count**.
+* **Theory:** **RIP (Routing Information Protocol)** is a **Distance-Vector** routing protocol (Administrative Distance = **`120`**) that broadcasts routing updates every **30 seconds** and picks the best route strictly by **Hop Count** (fewest routers in between, max **`15` hops**; `16` = unreachable). Enabling **`version 2`** and **`no auto-summary`** allows classless subnet masks (`/30` and `/24`) to work without summarizing to classful boundaries.
+* **Working:** Using the 3-router triangle wired with Cross-Over cables and 3 LANs wired with Straight-Through cables, we enabled `router rip` (`version 2`, `no auto-summary`) and advertised each router's directly connected networks.
+* **Output Explanation:** `show ip route rip` lists remote subnets marked **`R`** with **`[120/1]`** (AD `120`, `1` hop away), and `ping` from `PC0` to `PC1` and `PC2` succeeds cleanly (`0%` packet loss).
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+## 🔹 Practical 10: TCP Berkeley Sockets (Peer Greeting & Text File Transfer)
+
+### 1. Question Statement
+Write TCP client-server socket programs (`SOCK_STREAM`) using **Berkeley Socket Primitives** (`socket`, `bind`, `listen`, `accept`, `connect`, `send`, `recv`, `closesocket`) for:
+* **(a)** Saying **Hello** to each other (peer greeting exchange)
+* **(b)** Transferring a **Text File** (`sample.txt` → `received.txt`)
+* Verify the **TCP 3-Way Handshake**, data segments, and teardown in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp10_TCP`
+* **Files:**
+  * [`hello_server.cpp`](CN_Exp10_TCP/hello_server.cpp) & [`hello_client.cpp`](CN_Exp10_TCP/hello_client.cpp) *(Part 10a: TCP Greeting)*
+  * [`file_server.cpp`](CN_Exp10_TCP/file_server.cpp) & [`file_client.cpp`](CN_Exp10_TCP/file_client.cpp) *(Part 10b: TCP Text File Transfer)*
+  * [`sample.txt`](CN_Exp10_TCP/sample.txt) *(Input text file to transfer)*
+* **Screenshots:**
+  * `screenshots/exp10_tcp_hello_file-1st-ss.png`
+  * `screenshots/exp10_tcp_hello_file-2nd-ss.png`
+  * `screenshots/exp10_tcp_hello_file-3rd-ss.png`
+
+![Practical 10 TCP Hello Output](screenshots/exp10_tcp_hello_file-1st-ss.png)
+![Practical 10 TCP File Transfer Output](screenshots/exp10_tcp_hello_file-2nd-ss.png)
+![Practical 10 TCP Wireshark Handshake](screenshots/exp10_tcp_hello_file-3rd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile all four C++ files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp10_TCP"
+g++ hello_server.cpp -o hello_server.exe -lws2_32
+g++ hello_client.cpp -o hello_client.exe -lws2_32
+g++ file_server.cpp -o file_server.exe -lws2_32
+g++ file_client.cpp -o file_client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   tcp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after running both parts, and inspect the packets showing **`[SYN]` → `[SYN, ACK]` → `[ACK]`** (3-way handshake), **`[PSH, ACK]`** (data), and **`[FIN, ACK]`** (teardown).
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+#### Part 10a — Peer Greeting (`Hello`)
+* **Left Terminal (Server — Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp10_TCP"
+  .\hello_server.exe
+  ```
+* **Right Terminal (Client — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp10_TCP"
+  .\hello_client.exe
+  ```
+
+#### Part 10b — Text File Transfer (`sample.txt` → `received.txt`)
+* **Left Terminal (Server — Start First):**
+  ```powershell
+  .\file_server.exe
+  ```
+* **Right Terminal (Client — Start Second):**
+  ```powershell
+  .\file_client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Part 10a Output:
+* **Left Terminal (`hello_server.exe`):**
+  ```text
+  TCP Hello Server listening on Port 8080...
+  Client connected!
+  Client says: Hello Server!
+  Replied: Hello Client!
+  ```
+* **Right Terminal (`hello_client.exe`):**
+  ```text
+  Connected to TCP Server!
+  Sent: Hello Server!
+  Server says: Hello Client!
+  ```
+
+#### Part 10b Output:
+* **Left Terminal (`file_server.exe`):**
+  ```text
+  TCP File Server waiting on Port 8080...
+  Receiving file into 'received.txt'...
+  File received successfully! (45 bytes saved)
+  ```
+* **Right Terminal (`file_client.exe`):**
+  ```text
+  Sending 'sample.txt' (45 bytes) to Server...
+  File transfer complete!
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To establish a reliable, connection-oriented TCP session using **Berkeley Socket APIs** to exchange greeting messages and transfer a text file without data loss.
+* **Theory:** **TCP (`SOCK_STREAM`)** is a **connection-oriented, reliable, byte-stream** Transport Layer protocol. Before sending any data, TCP establishes a connection via the **3-Way Handshake (`SYN`, `SYN-ACK`, `ACK`)**, guarantees ordered delivery with sequence numbers and acknowledgments, and closes cleanly via `FIN-ACK`.
+* **Working:**
+  1. **Server Lifecycle:** `socket()` → `bind()` (attaches IP `127.0.0.1` and Port `8080`) → `listen()` → `accept()` (blocks until a client connects and returns a dedicated client socket) → `recv()` / `send()` → `closesocket()`.
+  2. **Client Lifecycle:** `socket()` → `connect()` (initiates the 3-way handshake) → `send()` / `recv()` (or reads `sample.txt` via `ifstream` and streams bytes) → `closesocket()`.
+* **Output Explanation:** Both programs exchange greetings and reconstruct an identical copy (`received.txt`) of `sample.txt`, while Wireshark captures the exact TCP 3-way handshake, `[PSH, ACK]` payload packets, and connection termination flags.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## 🔹 Practical 11: TCP Calculator (Arithmetic & Trigonometry)
+
+### 1. Question Statement
+Write a TCP client-server socket program (`SOCK_STREAM`) to implement a **Remote Calculator** supporting:
+* **(a) Arithmetic Operations:** Addition (`+`), Subtraction (`-`), Multiplication (`*`), Division (`/`)
+* **(b) Trigonometric Functions:** `sin`, `cos`, `tan` (input in degrees)
+* Capture the request and response TCP segments in **Wireshark**.
+
+---
+
+### 2. Folder & Files Required
+* **Folder:** `D:\sem5\CN\cn practical\CN_Exp11_TCP_Calculator`
+* **Files:**
+  * [`server.cpp`](CN_Exp11_TCP_Calculator/server.cpp) *(TCP Calculator Server parsing operator/function requests and returning computed results)*
+  * [`client.cpp`](CN_Exp11_TCP_Calculator/client.cpp) *(Interactive TCP Menu Client sending expressions and displaying server answers)*
+* **Screenshots:**
+  * `screenshots/exp11_tcp_calculator-1st-ss.png`
+  * `screenshots/exp11_tcp_calculator-2nd-ss.png`
+
+![Practical 11 TCP Calculator Terminal Output](screenshots/exp11_tcp_calculator-1st-ss.png)
+![Practical 11 TCP Calculator Wireshark Trace](screenshots/exp11_tcp_calculator-2nd-ss.png)
+
+---
+
+### 3. Compilation Commands
+Open VS Code Terminal (`Ctrl + ~`), navigate to the folder, and compile both files with `-lws2_32` *(do NOT run `.exe` until Wireshark starts)*:
+```powershell
+cd "D:\sem5\CN\cn practical\CN_Exp11_TCP_Calculator"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+```
+
+---
+
+### 4. Wireshark Settings
+1. Open **Wireshark** and double-click **`Adapter for loopback traffic capture`**.
+2. Type the following **Display Filter** in the green bar at the top and press **Enter**:
+   ```text
+   tcp.port == 8080
+   ```
+3. Click the **Red Square Stop button (`Ctrl + E`)** after entering `3` (Exit) on the client, and inspect the `[PSH, ACK]` packets carrying expressions like `+ 15 25` and replies like `40.000000`.
+
+---
+
+### 5. Terminal Commands to Start & Split Terminals
+Open VS Code **Split Terminal (`Ctrl + Shift + 5`)**:
+
+* **Left Terminal (Server — Always Start First):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp11_TCP_Calculator"
+  .\server.exe
+  ```
+* **Right Terminal (Client — Start Second):**
+  ```powershell
+  cd "D:\sem5\CN\cn practical\CN_Exp11_TCP_Calculator"
+  .\client.exe
+  ```
+
+---
+
+### 6. Sample Input & Output
+
+#### Input (Right Terminal — `client.exe`):
+```text
+--- TCP CALCULATOR ---
+1. Arithmetic (+, -, *, /)
+2. Trigonometry (sin, cos, tan)
+3. Exit
+Choice: 1
+Enter (op num1 num2, e.g. + 10 5): + 15 25
+
+Choice: 2
+Enter (func deg, e.g. sin 30): sin 30
+
+Choice: 3
+```
+
+#### Output:
+* **Right Terminal (`client.exe`):**
+  ```text
+  Server Answer = 40.000000
+  Server Answer = 0.500000
+  Exiting Calculator...
+  ```
+* **Left Terminal (`server.exe`):**
+  ```text
+  TCP Calculator Server listening on Port 8080...
+  Client connected!
+  Request: + 15 25 -> Sent Result: 40.000000
+  Request: sin 30  -> Sent Result: 0.500000
+  Client disconnected.
+  ```
+
+---
+
+### 7. Easy & Impactful Viva Summary (Theory, Objective, Working & Output)
+
+* **Objective:** To implement a **Client-Server Remote Computation** service over a persistent TCP connection where the client offloads mathematical operations to the server.
+* **Theory:** Using **TCP (`SOCK_STREAM`)**, a single established connection remains open across multiple request-response cycles until the client explicitly exits. The client serializes user inputs into an ASCII command string, and the server deserializes the tokens to execute business logic remotely.
+* **Working:**
+  1. **Client (`client.cpp`):** Displays a loop menu (`1. Arithmetic`, `2. Trigonometry`, `3. Exit`), formats the user's input (e.g., `"+ 15 25"` or `"sin 30"`), sends it via `send()`, and prints the server's reply.
+  2. **Server (`server.cpp`):** Uses `std::stringstream` to extract the operator/function and operands. For trigonometry, it converts degrees to radians (`deg * PI / 180.0`) before calling `<cmath>`'s `sin()`, `cos()`, or `tan()`, handles division-by-zero checks, and returns the formatted answer via `send()`.
+* **Output Explanation:** Both arithmetic (`15 + 25 = 40`) and trigonometric (`sin(30°) = 0.5`) evaluations execute accurately on the server over one TCP session, with every request and response visible in Wireshark's `[PSH, ACK]` frames.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 
 
 
