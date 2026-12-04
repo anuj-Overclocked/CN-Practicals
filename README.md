@@ -181,6 +181,14 @@ g++ client.cpp -o client.exe -lws2_32
 
 
 --------------------------------updated redme pls look--------------------------------
+-
+-
+-
+-
+
+-----------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------
+-----------------------------------------------------
 
 # 🌐 SPPU Sem 5 — Computer Networks Practicals (Complete Lab Guide)
 
@@ -361,3 +369,349 @@ Complete, beginner-friendly C++ (Winsock2), Wireshark, and Cisco Packet Tracer i
 ### 🎤 Viva Script (Explain to Examiner)
 * **What it is about:** Reliable flow control where the sender transmits one frame at a time and waits for an acknowledgment (`ACK`) before sending the next.
 
+• What we did: Implemented alternating 1-bit sequence numbers (0 and 1) with a 2-second socket receive timeout (SO_RCVTIMEO) and simulated a dropped frame on the server.
+• Outcome: Demonstrated automatic timeout detection and frame retransmission without duplicate data acceptance.
+
+🔹 Practical 6: Go-Back-N Sliding Window Protocol
+
+Question Statement: Implement the Go-Back-N Sliding Window protocol over UDP sockets (Window Size N = 3) and analyze retransmissions in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp6_GoBackN (server.cpp, client.cpp) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp6_GoBackN"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (udp.port == 8080).
+3. Run .\server.exe first, then .\client.exe, and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Client Output: Sends Window [Frame 0, Frame 1, Frame 2] $\rightarrow$ ACK 0 received; Frame 1 lost $\rightarrow$ [Timeout! Going back to Frame 1] $\rightarrow$ Retransmits [Frame 1, Frame 2, Frame 3].
+• Server Output: Accepts Frame 0, drops Frame 1, discards out-of-order Frame 2, and accepts Frame 1, 2, 3 in order after retransmission.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Pipelined sliding-window flow control where up to N unacknowledged frames can be in transit simultaneously.
+• What we did: Sent a window of 3 frames continuously; when Frame 1 was dropped, the receiver rejected out-of-order Frame 2, forcing the sender to roll back.
+• Outcome: Verified that on a timeout, the sender retransmits the lost frame and all subsequent frames in the window.
+
+🔹 Practical 7: Selective Repeat Sliding Window Protocol
+
+Question Statement: Implement the Selective Repeat Sliding Window protocol over UDP sockets (Window Size N = 3) and verify selective retransmission in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp7_SelectiveRepeat (server.cpp, client.cpp) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp7_SelectiveRepeat"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (udp.port == 8080).
+3. Run .\server.exe first, then .\client.exe, and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Client Output: Sends [Frame 0, Frame 1, Frame 2] $\rightarrow$ Receives ACK 0 and ACK 2 $\rightarrow$ [Timeout for Frame 1] $\rightarrow$ Retransmits ONLY Frame 1.
+• Server Output: Buffers out-of-order Frame 2, sends individual ACK 2, and delivers [0, 1, 2] in order once Frame 1 arrives.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Bandwidth-efficient sliding window protocol that buffers out-of-order frames and retransmits only lost frames.
+• What we did: Added a receiver buffer and individual per-frame ACKs so Frame 2 was saved when Frame 1 was lost.
+• Outcome: Proved that only the missing Frame 1 was retransmitted instead of the entire window, saving network bandwidth.
+
+🔹 Practical 8: Dynamic Routing Deployment via Single-Area OSPFv2
+
+Question Statement: Configure Single-Area OSPFv2 dynamic routing across a multi-router topology in Cisco Packet Tracer and verify routing tables and end-to-end connectivity.
+
+🛠️ Step-by-Step Process
+
+1. Open Cisco packet tracer assignments/exp8_ospf.pkt in Cisco Packet Tracer.
+2. Topology: 3-Router Triangle (R0 — R1 — R2 — R0) connected via 10.0.1.0/30, 10.0.2.0/30, 10.0.3.0/30, with 3 LANs (192.168.1.0/24, 192.168.2.0/24, 192.168.3.0/24).
+3. Configured router ospf 1 with network ... area 0 on all 3 routers.
+4. Open R0 CLI and run show ip route ospf; open PC0 Command Prompt and run ping 192.168.3.2 and tracert 192.168.3.2.
+
+💻 Sample Input & Output
+
+• Input: show ip route ospf on R0 / tracert 192.168.3.2 on PC0
+• Output: Lists routes prefixed with O (O 192.168.3.0/24 [110/2]), and tracert takes the direct shortest path 192.168.1.1 -> 10.0.3.1 -> 192.168.3.2.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Link-state dynamic routing where routers share topology maps and compute the shortest path based on link bandwidth (cost).
+• What we did: Built a 3-router triangle in Packet Tracer and advertised all connected subnets into OSPF Area 0.
+• Outcome: All routers formed FULL adjacencies (AD = 110) and automatically routed packets along the lowest-cost path.
+
+🔹 Practical 9: Dynamic Routing Deployment via RIP
+
+Question Statement: Configure Routing Information Protocol (RIPv2) across a multi-router network in Cisco Packet Tracer and verify dynamic route updates and connectivity.
+
+🛠️ Step-by-Step Process
+
+1. Open Cisco packet tracer assignments/exp9_rip.pkt in Cisco Packet Tracer.
+2. Topology: Same 3-Router Triangle (R0 — R1 — R2 — R0) with 3 LANs (192.168.1.0/24, 192.168.2.0/24, 192.168.3.0/24).
+3. Configured router rip, version 2, no auto-summary, and network statements on all 3 routers.
+4. Open R0 CLI and run show ip route rip; open PC0 Command Prompt and run ping 192.168.2.2 and ping 192.168.3.2.
+
+💻 Sample Input & Output
+
+• Input: show ip route rip on R0 / ping 192.168.3.2 on PC0
+• Output: Lists routes prefixed with R (R 192.168.3.0/24 [120/1]), and ping succeeds with 0% packet loss.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Distance-vector dynamic routing that selects the best path using hop count (minimum number of routers, max 15 hops).
+• What we did: Enabled RIPv2 with no auto-summary across the 3-router triangle so routers periodically broadcast their routing tables.
+• Outcome: Every router learned remote subnets with administrative distance 120 and achieved full end-to-end ping connectivity.
+
+🔹 Practical 10: TCP Berkeley Sockets (Peer Greeting & Text File Transfer)
+
+Question Statement: Write TCP client-server socket programs (SOCK_STREAM) for (a) saying Hello to each other and (b) transferring a text file, and capture the TCP handshake and data packets in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp10_TCP (hello_server.cpp, hello_client.cpp, file_server.cpp, file_client.cpp) and compile all four:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp10_TCP"
+g++ hello_server.cpp -o hello_server.exe -lws2_32
+g++ hello_client.cpp -o hello_client.exe -lws2_32
+g++ file_server.cpp -o file_server.exe -lws2_32
+g++ file_client.cpp -o file_client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (tcp.port == 8080).
+3. Run .\hello_server.exe + .\hello_client.exe, then .\file_server.exe + .\file_client.exe, and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Part 10a Output: Server prints Client says: Hello Server!; Client prints Server says: Hello Client!.
+• Part 10b Output: Transfers sample.txt (45 bytes) and saves it cleanly as received.txt.
+• Wireshark Trace: Shows [SYN] $\rightarrow$ [SYN, ACK] $\rightarrow$ [ACK] 3-way handshake, [PSH, ACK] payload, and [FIN, ACK] teardown.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Connection-oriented, reliable byte-stream communication using TCP Berkeley Sockets.
+• What we did: Used socket(), bind(), listen(), accept(), and connect() to exchange greeting messages and transfer a text file over Port 8080.
+• Outcome: Verified reliable in-order delivery and observed the complete TCP 3-way handshake and connection teardown in Wireshark.
+
+🔹 Practical 11: TCP Calculator (Arithmetic & Trigonometry)
+
+Question Statement: Implement a TCP client-server Calculator supporting (a) Arithmetic operations (+, -, *, /) and (b) Trigonometric functions (sin, cos, tan) with Wireshark capture.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp11_TCP_Calculator (server.cpp, client.cpp) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp11_TCP_Calculator"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (tcp.port == 8080).
+3. Run .\server.exe and .\client.exe, test both modes, enter 3 to exit, and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Input 1 (Arithmetic): Choice 1 $\rightarrow$ + 15 25 $\rightarrow$ Output: Server Answer = 40.000000
+• Input 2 (Trigonometry): Choice 2 $\rightarrow$ sin 30 $\rightarrow$ Output: Server Answer = 0.500000
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Remote Procedure / Request-Response computation over a persistent TCP connection.
+• What we did: Built a client menu sending operator/function strings over TCP; the server parsed the request (stringstream), converted degrees to radians for <cmath> functions, and returned the answer.
+• Outcome: Performed both arithmetic and trigonometric evaluations remotely over TCP and captured the request/response payloads in Wireshark.
+
+🔹 Practical 12: TCP Audio & Video Binary File Transfer
+
+Question Statement: Write a TCP client-server program to transfer (a) an Audio file (.mp3) and (b) a Video file (.mp4) in binary mode and inspect chunked TCP packets in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp12_TCP_AudioVideo (server.cpp, client.cpp, sample_audio.mp3, sample_video.mp4) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp12_TCP_AudioVideo"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (tcp.port == 8080).
+3. Run .\server.exe (save as received_audio.mp3 / received_video.mp4) and .\client.exe (send sample_audio.mp3 / sample_video.mp4), then stop Wireshark.
+
+💻 Sample Input & Output
+
+• Input: sample_audio.mp3 (8192 bytes) and sample_video.mp4 (16384 bytes)
+• Output: Received 'received_video.mp4' (16384 bytes) successfully!
+• Wireshark Trace: Shows multiple 4096-byte [PSH, ACK] TCP segments followed by [ACK] frames.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Reliable binary streaming of large multimedia files over TCP without data corruption.
+• What we did: Opened .mp3 and .mp4 files with ios::binary and transferred them in 4096-byte chunks until EOF closed the stream.
+• Outcome: Reconstructed exact byte-for-byte copies of both audio and video files at the server.
+
+🔹 Practical 13: UDP File Transfer (Script, Text, Audio & Video)
+
+Question Statement: Write a UDP socket program (SOCK_DGRAM) to transfer four file types—Script (.py), Text (.txt), Audio (.mp3), and Video (.mp4)—and capture datagrams in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp13_UDP_Files (server.cpp, client.cpp, script.py, notes.txt, audio.mp3, video.mp4) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp13_UDP_Files"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (udp.port == 8080).
+3. Run .\server.exe and .\client.exe for each file type, then stop Wireshark.
+
+💻 Sample Input & Output
+
+• Input: script.py (42 bytes), notes.txt (46 bytes), audio.mp3 (4096 bytes), video.mp4 (8192 bytes)
+• Output: Received 'recv_script.py' (42 bytes) via UDP! (and similarly for all 4 file types).
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Connectionless file transfer using UDP datagrams (sendto and recvfrom).
+• What we did: Read binary chunks from script, text, audio, and video files, sent them via UDP without handshakes, and transmitted an explicit "EOF" packet so the receiver knew when to close the file.
+• Outcome: Transferred all 4 file formats over UDP with lower header overhead than TCP.
+
+🔹 Practical 14: Packet Header Analysis in Wireshark
+
+Question Statement: Capture live network traffic in Wireshark and analyze the header fields of Ethernet II, IPv4, TCP, and UDP packets.
+
+🛠️ Step-by-Step Process
+
+1. Start Wireshark capture on Wi-Fi.
+2. Open terminal and generate UDP (nslookup google.com) and TCP (curl -I http://example.com) traffic, then stop Wireshark.
+3. Expand the Packet Details pane in Wireshark for Ethernet II (14 bytes), IPv4 (20 bytes), TCP (20+ bytes), and UDP (8 bytes).
+
+💻 Sample Input & Output
+
+• Observed Fields:
+	• Ethernet II: Destination MAC, Source MAC, EtherType 0x0800 (IPv4)
+	• IPv4: Version 4, Header Length 20B, TTL 64/128, Protocol 6 (TCP) / 17 (UDP), Source & Dest IP
+	• TCP vs UDP: TCP shows Seq/Ack numbers, Window size, and Flags (SYN, ACK); UDP shows only Src Port, Dst Port, Length, and Checksum.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Inspecting how OSI/TCP-IP protocol headers encapsulate data at Layers 2, 3, and 4.
+• What we did: Captured live DNS (UDP) and HTTP (TCP) packets on Wi-Fi and dissected their header byte fields in Wireshark.
+• Outcome: Identified MAC addressing, IPv4 routing/TTL fields, and the structural difference between connection-oriented TCP and lightweight UDP headers.
+
+🔹 Practical 15: Subnetting & IP Addressing Scheme Verification
+
+Question Statement: Implement subnetting on a Class C network in Cisco Packet Tracer and test intra-subnet and inter-subnet IP addressing schemes.
+
+🛠️ Step-by-Step Process
+
+1. Open Cisco packet tracer assignments/exp15_subnetting.pkt in Cisco Packet Tracer.
+2. Subnetting Plan: Divided 192.168.10.0/24 into /26 subnets (Subnet Mask 255.255.255.192, block size 64):
+	• Subnet 1 (192.168.10.0/26): Gateway 192.168.10.1 | PC0: 192.168.10.2
+	• Subnet 2 (192.168.10.64/26): Gateway 192.168.10.65 | PC1: 192.168.10.66
+	• Subnet 3 (192.168.10.128/26): Gateway 192.168.10.129 | PC2: 192.168.10.130
+3. Verify connected subnets on Subnet_Router (show ip route connected) and run ping 192.168.10.66 and ping 192.168.10.130 from PC0.
+
+💻 Sample Input & Output
+
+• Input: ping 192.168.10.66 and ping 192.168.10.130 from PC0 (192.168.10.2)
+• Output: Reply from 192.168.10.66: bytes=32 time<1ms TTL=127 (0% loss).
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Borrowing host bits to divide one large IP network into smaller, isolated subnetworks to reduce broadcast traffic and save IP space.
+• What we did: Borrowed 2 bits from 192.168.10.0/24 to create /26 subnets (255.255.255.192) and configured a router with gateways for each subnet.
+• Outcome: Verified that devices in different /26 subnets can only communicate through the router (TTL=127).
+
+🔹 Practical 16: DNS Lookup (URL -> IP and IP -> URL)
+
+Question Statement: Write a program to perform forward (URL to IP) and reverse (IP to URL) DNS lookups and capture the live DNS query/response packets in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp16_DNS_Lookup (dns_lookup.cpp) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp16_DNS_Lookup"
+g++ dns_lookup.cpp -o dns_lookup.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Wi-Fi with display filter dns.
+3. Run .\dns_lookup.exe twice (Choice 1 + wikipedia.org, then Choice 2 + 8.8.8.8), and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Forward Lookup Input: Choice 1, URL = wikipedia.org $\rightarrow$ Output: IP Address: 103.102.166.224
+• Reverse Lookup Input: Choice 2, IP = 8.8.8.8 $\rightarrow$ Output: Domain / URL: dns.google
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Translating human-readable domain names into IP addresses (A records) and vice versa (PTR records) using the Domain Name System.
+• What we did: Used Winsock's gethostbyname() and gethostbyaddr() functions while capturing UDP Port 53 traffic on Wi-Fi.
+• Outcome: Resolved both forward and reverse DNS queries and observed the Standard query and Standard query response packets in Wireshark.
+
+🔹 Practical 17: C++ Packet Analyzer (Ethernet, IP, TCP, UDP)
+
+Question Statement: Write a C++ program to read a .pcap packet capture file and decode Ethernet, IPv4, TCP, and UDP protocol headers.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp17_Packet_Analyzer (analyzer.cpp, wired_capture.pcap), compile, and run:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp17_Packet_Analyzer"
+g++ analyzer.cpp -o analyzer.exe
+.\analyzer.exe
+Use code with caution.
+
+💻 Sample Input & Output
+
+• Input: Binary wired_capture.pcap file
+• Output:
+	• 1. [Ethernet] Dst MAC: 00:11:22:33:44:55 | Src MAC: AA:BB:CC:DD:EE:FF | Type: 0x0800
+	• 2. [IPv4]     Src IP: 192.168.1.10 | Dst IP: 192.168.1.20 | TTL: 64 | Protocol: 6
+	• 3. [TCP]      Src Port: 5000 | Dst Port: 80 | Flags: 0x02
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Building a custom binary packet sniffer/parser similar to Wireshark's dissection engine.
+• What we did: Opened a .pcap file in ios::binary mode, skipped the 24-byte global header, and parsed exact byte offsets for MAC addresses (Bytes 0–13), IPv4 header (14–33), and TCP/UDP ports (34+).
+• Outcome: Accurately extracted Layer 2, Layer 3, and Layer 4 header fields from raw captured packets.
+
+🔹 Practical 18: TCP Multithreaded Peer-to-Peer Chat
+
+Question Statement: Implement a multithreaded full-duplex Peer-to-Peer Chat application using TCP sockets and capture the chat session in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp18_TCP_Chat (server.cpp, client.cpp) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp18_TCP_Chat"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (tcp.port == 8080).
+3. Run .\server.exe (Left Terminal) and .\client.exe (Right Terminal), chat freely, type exit to quit, and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Client: Hi Server! $\rightarrow$ Server: Hello Client! (messages appear instantaneously without waiting turns).
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Full-duplex simultaneous communication over TCP using multithreading.
+• What we did: Created a dedicated background thread (CreateThread) for recv() while the main thread handled user input and send(), preventing cin from blocking incoming messages.
+• Outcome: Achieved real-time, two-way concurrent chat over TCP with all [PSH, ACK] messages verified in Wireshark.
+
+🔹 Practical 19: UDP Multithreaded Peer-to-Peer Chat
+
+Question Statement: Implement a multithreaded full-duplex Peer-to-Peer Chat application using UDP sockets (SOCK_DGRAM) and capture the datagrams in Wireshark.
+
+🛠️ Step-by-Step Process
+
+1. Go to CN_Exp19_UDP_Chat (server.cpp, client.cpp) and compile:powershell
+cd "D:\sem5\CN\cn practical\CN_Exp19_UDP_Chat"
+g++ server.cpp -o server.exe -lws2_32
+g++ client.cpp -o client.exe -lws2_32
+Use code with caution.
+2. Start Wireshark on Loopback (udp.port == 8080).
+3. Run .\server.exe (Left Terminal) and .\client.exe (Right Terminal), send the first message from the Client, chat back and forth, type exit, and stop Wireshark.
+
+💻 Sample Input & Output
+
+• Client: Hi via UDP! $\rightarrow$ Server: Hello UDP Client!
+• Wireshark Trace: Shows direct UDP datagrams (udp.port == 8080) with zero handshake or ACK packets.
+
+🎤 Viva Script (Explain to Examiner)
+
+• What it is about: Full-duplex connectionless chat using UDP sockets and concurrent receive threads.
+• What we did: Used recvfrom() in a background CreateThread and sendto() in the main loop; the server dynamically captured the client's address (cliAddr) from its first datagram so it could reply.
+• Outcome: Achieved low-latency, connectionless two-way chat over UDP without TCP handshake overhead.
