@@ -1,4 +1,4 @@
-# 🌐 SPPU Sem 5 — Computer Networks Practicals
+# 🌐Computer Networks Practicals
 
 Complete, beginner-friendly C++ (Winsock2), Wireshark, and Cisco Packet Tracer implementations for all **19 Computer Networks Lab Practicals**.
 
