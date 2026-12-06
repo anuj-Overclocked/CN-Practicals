@@ -1,34 +1,77 @@
-
-/*1. Local PC & LAN Discovery (Layer 2 & Layer 3)
-
-
-Command	Meaning (What It Does)	What It Outputs (What You See)
-ipconfig (or ipconfig /all)	IP Configuration — Shows your PC's own network card settings.	Your IPv4 Address, Subnet Mask, Default Gateway, DNS Server, and MAC Address (/all).
-arp -a	Address Resolution Protocol — Maps IP addresses to physical MAC addresses on your local LAN.	A table of IP Address ↔ Physical (MAC) Address pairs (dynamic or static).
-route print	Routing Table — Shows the rules your PC uses to decide where to send packets next.	Destination networks, Netmasks, Gateway IPs (0.0.0.0 default route), and interface metrics.
-
-
-2. Connectivity & Path Tracing (ICMP / Layer 3)
-
-
-Command	Meaning (What It Does)	What It Outputs (What You See)
-ping (e.g. ping google.com)	Packet Internet Groper — Tests if a remote host is reachable using ICMP Echo packets.	Reply time (ms), TTL (hops left), and Packet Loss % (0% loss = healthy connection).
-tracert (e.g. tracert google.com)	Trace Route — Finds the exact router-by-router path packets take to reach a destination.	Every router hop (1, 2, 3...), its IP address, and 3 round-trip times (ms) per hop.
-pathping (e.g. pathping google.com)	Path + Ping Combined — Traces the route and pings every intermediate router to find packet loss.	Hop list followed by Packet Loss % at each individual router (pinpoints exactly where lag/drops happen).
-
-
-3. Name Resolution (Application Layer / Layer 7)
-
-
-Command	Meaning (What It Does)	What It Outputs (What You See)
-nslookup (e.g. nslookup google.com)	Name Server Lookup — Queries a DNS server to convert a website domain into its IP address.	Your DNS Server's IP and the target domain's IPv4 / IPv6 addresses.
-nbtstat -n	NetBIOS over TCP/IP Statistics — Checks local Windows computer names on a LAN.	Registered NetBIOS machine names, workgroup name, and status (Registered).
-
-
-4. Active Connections & Open Ports (Transport Layer / Layer 4)
-
-
-Command	Meaning (What It Does)	What It Outputs (What You See)
-netstat -an	Network Statistics — Shows all active network connections and listening ports on your PC.	Protocol (TCP/UDP), Local IP:Port, Foreign IP:Port, and State (LISTENING, ESTABLISHED).
-nmap (or Test-NetConnection)	Network Mapper — Scans a target IP/domain to check which ports and services are open.	List of Port numbers (80, 443, 22), State (open/closed), and running service names.
 /*
+========================================================================================================================
+  PRACTICAL 2A: WINDOWS NETWORKING COMMANDS — QUICK REFERENCE TABLE
+========================================================================================================================
+
+  1. LOCAL PC & LAN DISCOVERY (Layer 2 & Layer 3)
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | Command          | Meaning (What It Does)                    | What It Outputs (What You See)                    |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | ipconfig /all    | IP Configuration: Shows your PC's         | IPv4 Address, Subnet Mask, Default Gateway,       |
+  |                  | network adapter settings.                 | DNS Server, and Physical (MAC) Address.           |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | arp -a           | Address Resolution Protocol: Maps IP      | Table of IP Address <-> Physical (MAC) Address    |
+  |                  | addresses to MAC addresses on local LAN.  | pairs (marked as dynamic or static).              |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | route print      | Routing Table: Shows rules your PC uses   | Destination networks, Netmasks, Gateway IPs,      |
+  |                  | to decide where to forward packets next.  | and interface metrics.                            |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  2. CONNECTIVITY & PATH TRACING (ICMP / Layer 3)
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | Command          | Meaning (What It Does)                    | What It Outputs (What You See)                    |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | ping google.com  | Packet Internet Groper: Tests if a        | Reply time (ms), TTL (hops left), and             |
+  |                  | remote host is reachable via ICMP Echo.   | Packet Loss % (0% loss = healthy connection).     |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | tracert          | Trace Route: Finds the exact router-by-   | Every router hop (1, 2, 3...), its IP address,    |
+  | google.com       | router path packets take to destination.  | and 3 round-trip times (ms) per hop.              |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | pathping         | Path + Ping Combined: Traces route AND    | Hop list followed by Packet Loss % at each        |
+  | google.com       | pings each router to detect packet loss.  | intermediate router (pinpoints where drops occur).|
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  3. NAME RESOLUTION (Application Layer / Layer 7)
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | Command          | Meaning (What It Does)                    | What It Outputs (What You See)                    |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | nslookup         | Name Server Lookup: Queries DNS server    | Your DNS Server's IP and the target website's     |
+  | google.com       | to convert a domain name into an IP.      | resolved IPv4 / IPv6 addresses.                   |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | nbtstat -n       | NetBIOS over TCP/IP Stats: Checks local   | Registered NetBIOS machine names, workgroup       |
+  |                  | Windows computer names on a LAN.          | name, and registration status.                    |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  4. ACTIVE CONNECTIONS & OPEN PORTS (Transport Layer / Layer 4)
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | Command          | Meaning (What It Does)                    | What It Outputs (What You See)                    |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | netstat -an      | Network Statistics: Lists all active      | Protocol (TCP/UDP), Local IP:Port, Foreign        |
+  |                  | connections and listening ports on PC.    | IP:Port, and State (LISTENING, ESTABLISHED).      |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+  | nmap             | Network Mapper: Scans a target host to    | Port numbers (80, 443, 22), State (open/closed),  |
+  | (Test-NetConn)   | check which ports & services are open.    | and running service names.                        |
+  +------------------+-------------------------------------------+---------------------------------------------------+
+
+========================================================================================================================
+  10-SECOND VIVA MEMORY TRICK:
+   * My PC's Info : ipconfig (my IP) | arp (IP->MAC) | route (path table)
+   * Reach & Path : ping (alive?)   | tracert (hops) | pathping (which router drops packets?)
+   * Names        : nslookup (Internet DNS) | nbtstat (Windows LAN names)
+   * Ports        : netstat (my open ports) | nmap (target's open ports)
+========================================================================================================================
+*/
