@@ -1,0 +1,85 @@
+================================================================================
+PRACTICAL 14: PACKET FORMAT ANALYSIS USING WIRESHARK (ETHERNET, IP, TCP, UDP)
+================================================================================
+
+1. OBJECTIVE (WHAT & WHY)
+--------------------------------------------------------------------------------
+- What: Capture live network packets in Wireshark and inspect their headers.
+- Why: To understand how data is encapsulated layer-by-layer (Layer 2 -> Layer 3 
+  -> Layer 4) and compare connection-oriented (TCP) vs connectionless (UDP) 
+  protocols in real network traffic.
+
+2. STEP-BY-STEP CAPTURE PROCESS (HOW WE DID IT)
+--------------------------------------------------------------------------------
+Step 1: Open Wireshark and select the active network interface (Wi-Fi / Ethernet).
+Step 2: Click the Blue Shark Fin icon to start capturing live packets.
+Step 3: Open Terminal/CMD and generate both UDP and TCP traffic:
+        - Run: ping google.com         (Generates DNS query -> UDP on Port 53)
+        - Run: curl http://example.com (Generates HTTP request -> TCP on Port 80)
+Step 4: Click the Red Stop button in Wireshark to freeze the capture.
+Step 5: Save the capture file inside this folder as: q14_capture.pcapng
+Step 6: Use the Display Filter bar at the top to inspect specific protocols:
+        - Type "tcp" and press Enter -> Inspect Ethernet + IPv4 + TCP headers.
+        - Type "udp" and press Enter -> Inspect Ethernet + IPv4 + UDP headers.
+
+3. PACKET HEADER FORMATS OBSERVED IN WIRESHARK (MIDDLE PANE)
+--------------------------------------------------------------------------------
+[A] ETHERNET II HEADER (Data Link Layer - Layer 2 | Size: 14 Bytes)
+    - Destination MAC (6 Bytes) : Hardware address of next-hop router/receiver
+    - Source MAC (6 Bytes)      : Hardware address of sender's network card
+    - Type / EtherType (2 Bytes): Identifies upper-layer protocol
+                                  -> 0x0800 = IPv4
+                                  -> 0x0806 = ARP
+                                  -> 0x86DD = IPv6
+
+[B] IPv4 HEADER (Network Layer - Layer 3 | Size: 20 Bytes minimum)
+    - Version (4 bits)          : 4 (indicates IPv4)
+    - Header Length / IHL       : 20 bytes (5 x 32-bit words)
+    - Total Length (2 Bytes)    : Total size of IP header + payload
+    - TTL / Time to Live (1 B)  : Max hops packet can travel (e.g., 64 or 128)
+    - Protocol (1 Byte)         : Identifies Transport Layer protocol
+                                  -> 6  = TCP
+                                  -> 17 = UDP
+                                  -> 1  = ICMP (Ping)
+    - Header Checksum (2 Bytes) : Error checking for IP header only
+    - Source IP (4 Bytes)       : Sender's logical IP address
+    - Destination IP (4 Bytes)  : Receiver's logical IP address
+
+[C] TCP HEADER (Transport Layer - Layer 4 | Size: 20 Bytes minimum)
+    - Used for reliable, connection-oriented delivery (HTTP, HTTPS, FTP).
+    - Source Port (2 Bytes)     : Ephemeral port on client (e.g., 52410)
+    - Destination Port (2 Bytes): Server port (e.g., 80 for HTTP, 443 for HTTPS)
+    - Sequence Number (4 Bytes) : Tracks byte order of sent data
+    - Acknowledgment No (4 B)   : Confirms received bytes from other side
+    - Flags (Control Bits)      : SYN (start connection), ACK (acknowledge),
+                                  PSH (push data), FIN (close connection)
+    - Window Size (2 Bytes)     : Flow control buffer size
+    - Checksum (2 Bytes)        : Error detection for TCP header + data
+
+[D] UDP HEADER (Transport Layer - Layer 4 | Size: 8 Bytes fixed)
+    - Used for fast, connectionless, lightweight delivery (DNS, Video, VoIP).
+    - Source Port (2 Bytes)     : Sender's port number
+    - Destination Port (2 Bytes): Receiver's port number (e.g., 53 for DNS)
+    - Length (2 Bytes)          : Total length of UDP header (8B) + payload
+    - Checksum (2 Bytes)        : Basic error detection
+
+4. WIRED VS. WIRELESS CAPTURE DIFFERENCE
+--------------------------------------------------------------------------------
+- Wired (Ethernet)   : Uses IEEE 802.3 / Ethernet II frames (14-byte header with
+                       Source MAC, Destination MAC, and EtherType).
+- Wireless (Wi-Fi)   : Uses IEEE 802.11 frames over the air (includes Frame
+                       Control, Duration, up to 4 MAC addresses, and radio/signal
+                       metadata). On Windows without Monitor Mode, the Wi-Fi
+                       adapter translates 802.11 frames into Ethernet II format
+                       before passing them to Wireshark.
+
+5. QUICK VIVA SUMMARY (30-SECOND EXPLANATION FOR MA'AM)
+--------------------------------------------------------------------------------
+"Ma'am, in Practical 14 we used Wireshark to capture live peer-to-peer/internet 
+traffic and analyze layer-by-layer encapsulation. In the middle pane, Ethernet II 
+(14 bytes) gives physical MAC addresses and EtherType 0x0800 for IPv4; IPv4 
+(20 bytes) gives logical IPs, TTL, and Protocol number (6 for TCP, 17 for UDP); 
+TCP (20 bytes) provides reliable delivery using Sequence numbers, ACKs, and 
+SYN/FIN flags; while UDP (8 bytes) provides fast connectionless delivery for 
+DNS queries on port 53."
+================================================================================

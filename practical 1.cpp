@@ -74,6 +74,4 @@ cd "D:\sem5\CN\cn practical"
 g++ "practical 1.cpp" -o practical1.exe
 .\practical1.exe
 
-
-
 */
